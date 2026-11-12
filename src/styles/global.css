@@ -87,7 +87,8 @@ body {
 
   :root[data-focus] [data-sql-widget],
   :root[data-focus] [data-json-widget],
-  :root[data-focus] [data-diff-widget] {
+  :root[data-focus] [data-diff-widget],
+  :root[data-focus] [data-template-widget] {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -95,21 +96,25 @@ body {
   }
 
   :root[data-focus] [data-sql-layout],
-  :root[data-focus] [data-json-layout] {
+  :root[data-focus] [data-json-layout],
+  :root[data-focus] [data-template-layout] {
     flex: 1;
     min-height: 0;
     grid-auto-rows: minmax(0, 1fr);
   }
 
   :root[data-focus] [data-sql-layout] > *,
-  :root[data-focus] [data-json-layout] > * {
+  :root[data-focus] [data-json-layout] > *,
+  :root[data-focus] [data-template-layout] > * {
     min-height: 0;
   }
 
   :root[data-focus] [data-sql-input],
   :root[data-focus] [data-sql-output],
   :root[data-focus] [data-json-input],
-  :root[data-focus] [data-json-output] {
+  :root[data-focus] [data-json-output],
+  :root[data-focus] [data-template-input],
+  :root[data-focus] [data-template-output] {
     height: auto;
     flex: 1;
     min-height: 0;

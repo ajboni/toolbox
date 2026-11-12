@@ -250,6 +250,15 @@ const CORE_TOOLS: Tool[] = [
     added: '2026-11-04',
   },
   {
+    slug: 'text-template',
+    category: 'text',
+    title: 'Text Template',
+    description:
+      'Fill a template with one line per row and turn CSV or tabular text into SQL inserts, Markdown lists or file names.',
+    path: '/text/text-template/',
+    added: '2026-11-12',
+  },
+  {
     slug: 'counter',
     category: 'text',
     title: 'Word Counter',

@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '../lib/changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-11-12',
+    tools: ['/text/text-template/'],
+    notes: [
+      'Turn rows of CSV or tabular text into SQL inserts, Markdown lists, JSON or file names with a single template.',
+      'Use column tokens, header names and simple transforms such as upper() and replace(), with live output as you type.',
+      'Keep pasted rows and the template in the tab; only the options travel in the link.',
+    ],
+  },
+  {
     date: '2026-11-05',
     notes: [
       'Move the full screen exit into a bar above the tool, with its name, and leave full screen with Escape.',

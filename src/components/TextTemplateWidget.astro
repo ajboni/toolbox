@@ -1,0 +1,220 @@
+---
+import {
+  DEFAULT_PRESET_ID,
+  TEMPLATE_PRESETS,
+  describeTemplate,
+  findPreset,
+  renderTemplate,
+} from '../lib/textTemplate';
+
+const preset = findPreset(DEFAULT_PRESET_ID);
+const initial = renderTemplate(preset.sample, preset.pattern, preset.options);
+
+const fieldClass = 'flex flex-col gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400';
+const optionLabel =
+  'flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400';
+const selectClass =
+  'rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
+const inputClass =
+  'rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
+const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
+const textareaClass =
+  'h-96 w-full resize-y rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm leading-6 text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
+const patternClass =
+  'h-32 w-full resize-y rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm leading-6 text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
+const outputClass =
+  'min-h-56 flex-1 overflow-auto whitespace-pre rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm leading-6 text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
+const buttonClass =
+  'rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500';
+---
+
+<div
+  data-template-widget
+  class="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900/50"
+>
+  <div class="flex flex-wrap items-end gap-4">
+    <label class={fieldClass}>
+      <span>Preset</span>
+      <select data-preset-select class={selectClass}>
+        {
+          TEMPLATE_PRESETS.map((item) => (
+            <option value={item.id} selected={item.id === preset.id}>
+              {item.label}
+            </option>
+          ))
+        }
+        <option value="custom">Custom template</option>
+      </select>
+    </label>
+
+    <button type="button" data-example class={buttonClass}>Load example rows</button>
+
+    <label class={fieldClass}>
+      <span>Separator</span>
+      <select data-delimiter-select class={selectClass}>
+        <option value="auto">Auto-detect</option>
+        <option value="none">Single column</option>
+        <option value="tab">Tab</option>
+        <option value="comma">Comma</option>
+        <option value="semicolon">Semicolon</option>
+        <option value="pipe">Pipe</option>
+        <option value="spaces">2+ spaces</option>
+        <option value="custom">Custom regex</option>
+      </select>
+    </label>
+
+    <div data-custom-delimiter-field hidden>
+      <label class={fieldClass}>
+        <span>Custom regex</span>
+        <input
+          data-custom-delimiter
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="\s*\|\s*"
+          class={`${inputClass} w-36 font-mono`}
+        />
+      </label>
+    </div>
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+    <label class={optionLabel}>
+      <input type="checkbox" data-header class="h-4 w-4" />
+      <span>First row is a header</span>
+    </label>
+    <label class={optionLabel}>
+      <input type="checkbox" data-trim checked class="h-4 w-4" />
+      <span>Trim cells</span>
+    </label>
+    <label class={optionLabel}>
+      <input type="checkbox" data-skip-blank checked class="h-4 w-4" />
+      <span>Skip blank lines</span>
+    </label>
+    <label class={optionLabel}>
+      <input type="checkbox" data-dedupe class="h-4 w-4" />
+      <span>Remove duplicates</span>
+    </label>
+
+    <label class={optionLabel}>
+      <span>Sort</span>
+      <select data-sort-select class={selectClass}>
+        <option value="none">As pasted</option>
+        <option value="asc">A to Z</option>
+        <option value="desc">Z to A</option>
+      </select>
+    </label>
+
+    <label class={optionLabel}>
+      <span>Filter</span>
+      <select data-filter-mode class={selectClass}>
+        <option value="none">Off</option>
+        <option value="contains">Contains</option>
+        <option value="regex">Regex</option>
+      </select>
+    </label>
+
+    <div data-filter-field hidden>
+      <label class={fieldClass}>
+        <span class="sr-only">Filter text</span>
+        <input
+          data-filter-input
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Filter text"
+          class={`${inputClass} w-40`}
+        />
+      </label>
+    </div>
+
+    <label class={optionLabel}>
+      <span>Max rows</span>
+      <input
+        data-limit
+        type="number"
+        min="0"
+        step="1"
+        inputmode="numeric"
+        placeholder="All"
+        class={`${inputClass} w-20`}
+      />
+    </label>
+
+    <label class={optionLabel}>
+      <span>Row suffix</span>
+      <input
+        data-suffix
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder=";"
+        class={`${inputClass} w-20 font-mono`}
+      />
+    </label>
+  </div>
+
+  <div data-template-layout class="mt-4 grid gap-4 lg:grid-cols-2">
+    <label class="flex min-w-0 flex-col gap-1">
+      <span class={labelText}>Rows</span>
+      <textarea
+        data-template-input
+        rows="14"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        class={textareaClass}>{preset.sample}</textarea
+      >
+    </label>
+
+    <div class="flex min-w-0 flex-col gap-1">
+      <label class="flex flex-col gap-1">
+        <span class={labelText}>Template</span>
+        <textarea
+          data-template-pattern
+          rows="4"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          class={patternClass}>{preset.pattern}</textarea
+        >
+      </label>
+
+      <div class="flex items-center justify-between gap-2">
+        <span class={labelText}>Output</span>
+        <span
+          data-status
+          class="text-right text-xs text-zinc-500 dark:text-zinc-500"
+          aria-live="polite"
+        >
+          {describeTemplate(initial)}
+        </span>
+      </div>
+
+      <pre data-template-output aria-label="Template output" tabindex="0" class={outputClass}
+        >{initial.output}</pre
+      >
+    </div>
+  </div>
+
+  <ul data-issues class="mt-3 space-y-1 text-xs text-amber-700 dark:text-amber-400"></ul>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-500">
+      Tokens: <code>$1</code> ... <code>$NF</code>, <code>$NR</code>, <code>$0</code>,
+      <code>{'{name}'}</code>, <code>$$</code>. Functions: <code>upper()</code>,
+      <code>lower()</code>, <code>trim()</code>, <code>title()</code>,
+      <code>replace()</code>.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" data-copy="[data-template-output]" class={buttonClass}>
+        Copy output
+      </button>
+      <button type="button" data-download class={buttonClass}>Download .txt</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/text-template';
+</script>

@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TextTemplateWidget from '../../components/TextTemplateWidget.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import { breadcrumbs, webApplication } from '../../lib/jsonld';
+
+const canonicalPath = '/text/text-template/';
+
+const jsonLd = [
+  webApplication({
+    name: 'Text Template',
+    description:
+      'Fill a template with one line per row and turn CSV or tabular text into SQL inserts, Markdown lists, JSON or file names.',
+    path: canonicalPath,
+  }),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Text & Code', path: '/text/' },
+    { name: 'Text Template', path: canonicalPath },
+  ]),
+];
+
+const cellClass = 'border-b border-zinc-200 py-2 pr-4 align-top dark:border-zinc-800';
+const codeClass = 'whitespace-nowrap font-mono text-xs text-zinc-900 dark:text-zinc-100';
+---
+
+<BaseLayout
+  title="Text Template · Build Output from Rows and Columns"
+  description="Turn CSV or tabular text into SQL inserts, Markdown lists, JSON or file names with one template. Column tokens, header names and transforms, all in your browser."
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+  wide
+  focusFill
+>
+  <nav class="text-sm text-zinc-500 dark:text-zinc-400" aria-label="Breadcrumb">
+    <a href="/" class="hover:text-zinc-900 dark:hover:text-zinc-100">Home</a>
+    <span class="mx-2">/</span>
+    <a href="/text/" class="hover:text-zinc-900 dark:hover:text-zinc-100">Text &amp; Code</a>
+    <span class="mx-2">/</span>
+    <span>Text Template</span>
+  </nav>
+
+  <h1 class="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+    Fill a template from rows and columns
+  </h1>
+  <p class="mt-3 max-w-2xl text-zinc-600 dark:text-zinc-400">
+    Paste a CSV or any tabular text, write a template with column tokens, and get
+    one line of output per row. The same idea as <code>awk</code>, without
+    learning a scripting language: turn a spreadsheet into SQL inserts, a
+    Markdown list, JSON lines or a batch of file names. Everything runs in your
+    browser.
+  </p>
+
+  <div class="mt-8">
+    <TextTemplateWidget />
+  </div>
+
+  <section class="mt-12 max-w-3xl space-y-3 text-zinc-700 dark:text-zinc-300">
+    <h2 class="text-xl font-semibold tracking-tight">How it works</h2>
+    <p class="text-sm leading-relaxed">
+      Each line of the input is a row. The separator is detected automatically
+      from the first non-empty lines, preferring tabs, commas, semicolons, pipes
+      and runs of two or more spaces. A short row does not change the choice, and
+      double quotes keep a separator inside a cell, as in
+      <code>"Smith, John",42</code>. Pick another separator when the detection
+      guesses wrong, set it to <strong>Single column</strong> to keep every line
+      whole, or use a custom regular expression for odd formats.
+    </p>
+    <p class="text-sm leading-relaxed">
+      The template is plain text with tokens. A missing column renders as an
+      empty string instead of dropping the row. With
+      <strong>First row is a header</strong> on, the header row is not emitted and
+      its names work as <code>{'{name}'}</code> tokens. Unknown brace names stay
+      exactly as typed, so a JSON template such as
+      <code>{'{"user": "{email}"}'}</code> is safe. Tokens and functions are
+      listed below.
+    </p>
+    <p class="text-sm leading-relaxed">
+      Rows can be trimmed, filtered by text or regular expression, deduplicated,
+      sorted and limited. <code>$NR</code> always refers to the line in the
+      original input, so a filtered or sorted result still points back to the
+      source. A row suffix adds the same text to every line, such as a semicolon
+      or a comma. Copy the output or download it as a plain text file, ready for
+      a database console, a script or a Markdown document.
+    </p>
+  </section>
+
+  <section class="mt-10 max-w-4xl">
+    <h2 class="text-xl font-semibold tracking-tight">Tokens</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-left text-sm text-zinc-700 dark:text-zinc-300">
+        <thead>
+          <tr class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <th class="border-b border-zinc-200 py-2 pr-4 font-semibold dark:border-zinc-800">
+              Token
+            </th>
+            <th class="border-b border-zinc-200 py-2 pr-4 font-semibold dark:border-zinc-800">
+              Meaning
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class={cellClass}><code class={codeClass}>$1</code> ... <code class={codeClass}>$99</code></td><td class={cellClass}>Column by position. Missing columns render as empty.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>$0</code></td><td class={cellClass}>The whole source line.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>$NF</code></td><td class={cellClass}>The last column of the row.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>$NR</code></td><td class={cellClass}>The source line number, 1-based, even after filtering or sorting.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>{'{name}'}</code></td><td class={cellClass}>Column by header name, when the first row is a header.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>$$</code></td><td class={cellClass}>A literal dollar sign.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-10 max-w-4xl">
+    <h2 class="text-xl font-semibold tracking-tight">Functions</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-left text-sm text-zinc-700 dark:text-zinc-300">
+        <thead>
+          <tr class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <th class="border-b border-zinc-200 py-2 pr-4 font-semibold dark:border-zinc-800">
+              Function
+            </th>
+            <th class="border-b border-zinc-200 py-2 pr-4 font-semibold dark:border-zinc-800">
+              Result
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class={cellClass}><code class={codeClass}>upper(x)</code></td><td class={cellClass}>Uppercase text.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>lower(x)</code></td><td class={cellClass}>Lowercase text.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>trim(x)</code></td><td class={cellClass}>Remove spaces at both ends.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>title(x)</code></td><td class={cellClass}>Capitalise each word.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>pad(x, width[, fill])</code></td><td class={cellClass}>Pad on the right to a fixed width. Spaces by default.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>substr(x, start[, length])</code></td><td class={cellClass}>Slice text. The start position counts from 1.</td></tr>
+          <tr><td class={cellClass}><code class={codeClass}>replace(x, find, replacement)</code></td><td class={cellClass}>Replace every plain-text occurrence, not a regular expression.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      Arguments can be quoted strings or tokens, and calls nest:
+      <code>upper(trim($1))</code> or
+      <code>replace($1, &quot;-&quot;, &quot; &quot;)</code>.
+    </p>
+  </section>
+
+  <section class="mt-10 max-w-3xl space-y-3 text-zinc-700 dark:text-zinc-300">
+    <h2 class="text-xl font-semibold tracking-tight">Presets and privacy</h2>
+    <p class="text-sm leading-relaxed">
+      The preset menu has working starting points: CSV to INSERT, Markdown
+      links, JSON lines, file renaming, swapping two columns and extracting a
+      column by header name. A preset changes the template and the options, and
+      loads its example rows only while the input is still untouched. Once you
+      paste your own rows, switching presets leaves them alone.
+      <strong>Load example rows</strong> brings the matching sample back when you
+      want to see how a preset works.
+    </p>
+    <p class="text-sm leading-relaxed">
+      Your rows, template, custom separator regex, filter text and row suffix
+      stay in this tab. They survive a reload and are cleared when you close it.
+      Only the options travel in the shared link: separator, header, trimming,
+      sorting, filter mode and row limit. The custom regex, filter text and row
+      suffix are never added to the URL. Nothing is uploaded. For a line-based
+      comparison of the result, use the <a href="/text/diff/" class="underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-500 dark:decoration-zinc-700">diff checker</a>;
+      for SQL itself, the <a href="/text/sql/" class="underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-500 dark:decoration-zinc-700">SQL formatter</a>.
+    </p>
+  </section>
+
+  <RelatedTools category="text" current={canonicalPath} />
+</BaseLayout>
