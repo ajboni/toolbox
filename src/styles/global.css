@@ -47,6 +47,15 @@ body {
   display: none;
 }
 
+:root[data-focus] [data-focus-flush] {
+  margin-top: 0;
+}
+
+:root[data-focus] [data-truco] {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
 [data-focus-bar] {
   display: none;
 }
@@ -221,4 +230,195 @@ body {
 .token.variable,
 .token.parameter {
   @apply text-rose-700 dark:text-rose-300;
+}
+
+/* Drum machine grid: 16 steps per page, sticky lane column and mute/solo cells
+   so the labels stay visible when the grid scrolls sideways on a phone. */
+[data-dm-grid] {
+  --dm-cell: 1.9rem;
+  --dm-bg: #fafafa;
+  width: max-content;
+  min-width: 100%;
+  display: grid;
+  grid-template-columns: 5.5rem 1.25rem 1.25rem repeat(16, minmax(var(--dm-cell), 1fr));
+  grid-template-rows: 1.25rem repeat(13, 2rem);
+  gap: 2px;
+}
+
+@media (min-width: 640px) {
+  [data-dm-grid] {
+    --dm-cell: 2.5rem;
+  }
+}
+
+[data-dm-grid] button {
+  touch-action: manipulation;
+}
+
+[data-dm-grid] button[data-dm-cell] {
+  height: 100%;
+  cursor: pointer;
+}
+
+.dm-sticky-1,
+.dm-sticky-2,
+.dm-sticky-3 {
+  position: sticky;
+  z-index: 2;
+  background-color: var(--dm-bg);
+}
+
+.dm-sticky-1 {
+  left: 0;
+}
+
+.dm-sticky-2 {
+  left: 90px;
+}
+
+.dm-sticky-3 {
+  left: 112px;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-dm-grid] {
+    --dm-bg: #111113;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root[data-focus] [data-drum-machine] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  :root[data-focus] [data-dm-scroll] {
+    flex: 1;
+    min-height: 0;
+  }
+
+  :root[data-focus] [data-dm-grid] {
+    height: 100%;
+    grid-template-rows: 1.25rem repeat(13, minmax(0, 1fr));
+  }
+}
+
+/* Score sheets type points: hide the number steppers, they are too small to
+   tap and the sheet takes typed values. */
+input[data-score] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[data-score]::-webkit-outer-spin-button,
+input[data-score]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+@keyframes drawing-words-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+[data-clock-flash].is-flashing {
+  animation: drawing-words-flash 350ms ease-in-out 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-clock-flash].is-flashing {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+.truco-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 220ms ease-out;
+}
+
+.truco-stroke.is-on {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .truco-stroke {
+    transition: none;
+  }
+}
+
+.truco-placeholder {
+  opacity: 0.16;
+  transition: opacity 200ms ease-out;
+}
+
+.truco-placeholder.is-hidden {
+  opacity: 0;
+}
+
+@keyframes truco-subtract {
+  from {
+    background-color: rgb(244 63 94 / 0.16);
+  }
+
+  to {
+    background-color: transparent;
+  }
+}
+
+.truco-subtract {
+  animation: truco-subtract 340ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .truco-subtract {
+    animation: none;
+  }
+}
+
+/* Attribute based so the active state wins over the utility classes, which
+   Tailwind emits in an order that can leave the colour grey. */
+[data-dm-mute][data-on='true'] {
+  background-color: #e11d48;
+  color: #fff;
+}
+
+[data-dm-solo][data-on='true'] {
+  background-color: #f59e0b;
+  color: #1c1917;
+}
+
+[data-dm-view][data-active='true'] {
+  background-color: #18181b;
+  color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-dm-view][data-active='true'] {
+    background-color: #f4f4f5;
+    color: #18181b;
+  }
+}
+
+[data-dm-mixer-grid] {
+  --dm-bg: #fafafa;
+  display: grid;
+  grid-template-columns: 5.5rem 1.6rem 1.6rem repeat(4, minmax(5rem, 1fr));
+  gap: 4px 8px;
+  align-items: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-dm-mixer-grid] {
+    --dm-bg: #111113;
+  }
 }

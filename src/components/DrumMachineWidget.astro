@@ -1,0 +1,239 @@
+---
+import { LANES, LANE_LABELS, PRESETS } from '../lib/drumMachine';
+import { DRUM_KITS } from '../data/drumKits';
+
+const buttonBase =
+  'inline-flex h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 disabled:cursor-not-allowed disabled:opacity-50';
+const ghostButton = `${buttonBase} border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-500 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:bg-zinc-800`;
+const playButton = `${buttonBase} bg-fuchsia-600 text-white shadow-sm hover:opacity-90 dark:bg-fuchsia-500`;
+const recButton = `${buttonBase} border border-zinc-300 bg-white text-zinc-700 hover:border-rose-400 hover:text-rose-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200`;
+const selectClass =
+  'h-9 rounded-lg border border-zinc-300 bg-white px-2 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
+const labelClass = 'text-xs font-medium text-zinc-500 dark:text-zinc-400';
+const segmentBase =
+  'h-7 rounded-md border border-zinc-300 px-2 text-xs font-medium text-zinc-600 transition hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-300';
+const rangeClass = 'w-full accent-fuchsia-600 dark:accent-fuchsia-400';
+const kits = Object.values(DRUM_KITS);
+---
+
+<div
+  data-drum-machine
+  class="rounded-2xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/50 sm:p-4"
+>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" data-dm-play class={playButton}>Play</button>
+    <button
+      type="button"
+      data-dm-rec
+      aria-pressed="false"
+      title="Record pads while playing"
+      class={recButton}
+    >
+      Rec
+    </button>
+
+    <div class="flex items-center gap-0.5 rounded-lg border border-zinc-300 p-0.5 dark:border-zinc-700">
+      <button
+        type="button"
+        data-dm-view="grid"
+        data-active="true"
+        class="h-8 rounded-md px-3 text-sm font-medium text-zinc-600 transition dark:text-zinc-300"
+      >
+        Grid
+      </button>
+      <button
+        type="button"
+        data-dm-view="mixer"
+        data-active="false"
+        class="h-8 rounded-md px-3 text-sm font-medium text-zinc-600 transition dark:text-zinc-300"
+      >
+        Mixer
+      </button>
+    </div>
+
+    <label class="flex items-center gap-1.5">
+      <span class={labelClass}>Kit</span>
+      <select data-dm-kit class={selectClass} aria-label="Drum kit">
+        {
+          kits.map((kit) => (
+            <option value={kit.id} selected={kit.id === '909'}>
+              {kit.name}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+
+    <label class="flex items-center gap-1.5">
+      <span class={labelClass}>BPM</span>
+      <input
+        type="number"
+        data-dm-bpm
+        min="40"
+        max="220"
+        step="1"
+        value="92"
+        class="h-9 w-16 rounded-lg border border-zinc-300 bg-white px-2 text-sm tabular-nums text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+      />
+    </label>
+
+    <label class="flex min-w-32 flex-1 items-center gap-1.5 sm:flex-none">
+      <span class={labelClass}>Swing</span>
+      <input
+        type="range"
+        data-dm-swing
+        min="0"
+        max="66"
+        step="1"
+        value="0"
+        class={rangeClass}
+        aria-label="Swing"
+      />
+      <span data-dm-swing-label class="w-8 text-right text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+        0%
+      </span>
+    </label>
+
+    <label class="flex items-center gap-1.5">
+      <span class={labelClass}>Steps</span>
+      <select data-dm-length class={selectClass} aria-label="Pattern length">
+        <option value="16" selected>16</option>
+        <option value="32">32</option>
+      </select>
+    </label>
+
+    <div data-dm-pages hidden class="flex items-center gap-1">
+      <button type="button" data-dm-page="0" class={ghostButton} aria-pressed="true">A</button>
+      <button type="button" data-dm-page="1" class={ghostButton} aria-pressed="false">B</button>
+    </div>
+  </div>
+
+  <div class="mt-3 overflow-x-auto" data-dm-scroll>
+    <div data-dm-grid class="min-w-max select-none"></div>
+  </div>
+
+  <div data-dm-mixer hidden class="mt-3">
+    <div class="mb-2 flex items-center justify-end gap-2">
+      <span class={labelClass}>Master</span>
+      <input
+        type="range"
+        data-dm-master
+        min="0"
+        max="100"
+        step="1"
+        value="85"
+        aria-label="Master level"
+        class="w-32 accent-fuchsia-600 dark:accent-fuchsia-400"
+      />
+      <span
+        data-dm-master-label
+        class="w-9 text-right text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
+      >
+        85%
+      </span>
+    </div>
+    <div class="overflow-x-auto">
+      <div data-dm-mixer-grid class="min-w-max select-none"></div>
+    </div>
+  </div>
+
+  <div class="mt-3 flex flex-wrap items-center gap-2">
+    <label class="flex items-center gap-1.5">
+      <span class={labelClass}>Preset</span>
+      <select data-dm-preset class={selectClass} aria-label="Load a preset">
+        <option value="" selected>Choose…</option>
+        {PRESETS.map((preset) => <option value={preset.id}>{preset.name}</option>)}
+      </select>
+    </label>
+    <button type="button" data-dm-random class={ghostButton}>Random</button>
+    <button type="button" data-dm-copy class={ghostButton}>Copy pattern</button>
+    <button type="button" data-dm-export class={ghostButton}>Download WAV</button>
+    <span data-dm-status class="text-xs text-zinc-500 dark:text-zinc-400" aria-live="polite"></span>
+  </div>
+
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <section class="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          Track
+        </h2>
+        <p data-dm-cell-label class="text-xs text-zinc-400 dark:text-zinc-500">Kick · step 1</p>
+      </div>
+
+      <label class="mt-2 flex items-center gap-2">
+        <span class={labelClass}>Sample</span>
+        <select data-dm-sample class={`${selectClass} flex-1`} aria-label="Sample"></select>
+      </label>
+
+      <div class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">
+        <label class="flex flex-col gap-0.5">
+          <span class="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+            Level <span data-dm-level-label class="tabular-nums">80%</span>
+          </span>
+          <input type="range" data-dm-level min="0" max="100" step="1" value="80" class={rangeClass} />
+        </label>
+        <label class="flex flex-col gap-0.5">
+          <span class="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+            Tune <span data-dm-tune-label class="tabular-nums">0 st</span>
+          </span>
+          <input type="range" data-dm-tune min="-12" max="12" step="1" value="0" class={rangeClass} />
+        </label>
+        <label class="flex flex-col gap-0.5">
+          <span class="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+            Decay <span data-dm-decay-label class="tabular-nums">100%</span>
+          </span>
+          <input type="range" data-dm-decay min="5" max="100" step="1" value="100" class={rangeClass} />
+        </label>
+        <label class="flex flex-col gap-0.5">
+          <span class="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+            Tone <span data-dm-tone-label class="tabular-nums">100%</span>
+          </span>
+          <input type="range" data-dm-tone min="0" max="100" step="1" value="100" class={rangeClass} />
+        </label>
+      </div>
+    </section>
+
+    <section
+      data-dm-step-group
+      class="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900"
+    >
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        Step
+      </h2>
+
+      <div class="mt-2 flex items-center gap-1">
+        <span class={`${labelClass} mr-1`}>Velocity</span>
+        <button type="button" data-dm-velocity="off" class={segmentBase}>Off</button>
+        <button type="button" data-dm-velocity="normal" class={segmentBase}>Normal</button>
+        <button type="button" data-dm-velocity="accent" class={segmentBase}>Accent</button>
+      </div>
+
+      <label class="mt-2 flex flex-col gap-0.5">
+        <span class="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+          Nudge <span data-dm-nudge-label class="tabular-nums">On time</span>
+        </span>
+        <input type="range" data-dm-nudge min="-2" max="2" step="1" value="0" class={rangeClass} />
+      </label>
+
+      <div class="mt-2 flex items-center gap-1">
+        <span class={`${labelClass} mr-1`}>Ratchet</span>
+        <button type="button" data-dm-ratchet="1" class={segmentBase}>1x</button>
+        <button type="button" data-dm-ratchet="2" class={segmentBase}>2x</button>
+        <button type="button" data-dm-ratchet="3" class={segmentBase}>3x</button>
+        <button type="button" data-dm-ratchet="4" class={segmentBase}>4x</button>
+      </div>
+
+      <p class="mt-2 text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+        Pads: Q W E R T / A S D F / Z X C V. Shift adds an accent. Space plays.
+        Arrows move the cursor, Enter toggles a step.
+      </p>
+      <p class="sr-only">
+        {LANES.map((lane) => LANE_LABELS[lane]).join(', ')}
+      </p>
+    </section>
+  </div>
+</div>
+
+<script>
+  import '../scripts/drumMachine';
+</script>
