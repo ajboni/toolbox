@@ -1,0 +1,62 @@
+---
+import { GENERALA } from '../data/games/generala';
+import { localeFromPath, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = GENERALA[locale].widget;
+
+const secondaryButton =
+  'rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500';
+const roundButton =
+  'flex h-8 w-8 items-center justify-center rounded-full border border-zinc-300 text-lg font-semibold leading-none text-zinc-700 transition hover:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200';
+
+const widgetCopy = {
+  player: copy.player,
+  max: copy.max,
+  total: copy.total,
+  category: copy.category,
+  leader: copy.leader,
+  clearConfirm: copy.clearConfirm,
+  addPlayer: copy.addPlayer,
+  removePlayer: copy.removePlayer,
+  rowLabels: copy.rowLabels,
+};
+---
+
+<div
+  data-generala
+  data-locale={locale}
+  class="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50 sm:p-6"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{copy.players}</span>
+      <button type="button" data-remove-player aria-label={copy.removePlayer} class={roundButton}>
+        −
+      </button>
+      <span
+        data-player-count
+        class="min-w-6 text-center text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100"
+      >
+        2
+      </span>
+      <button type="button" data-add-player aria-label={copy.addPlayer} class={roundButton}>
+        +
+      </button>
+    </div>
+
+    <button type="button" data-clear class={secondaryButton}>{copy.clear}</button>
+  </div>
+
+  <div data-sheet class="mt-4 overflow-x-auto"></div>
+</div>
+
+<script type="application/json" data-generala-copy set:html={JSON.stringify(widgetCopy)}></script>
+
+<script>
+  import '../scripts/generala';
+</script>

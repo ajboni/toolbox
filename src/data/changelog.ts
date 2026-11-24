@@ -2,6 +2,29 @@ import type { ChangelogEntry } from '../lib/changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-11-23',
+    tools: [
+      '/music/drum-machine/',
+      '/games/drawing-words/',
+      '/games/truco/',
+      '/games/generala/',
+      '/games/diezmil/',
+    ],
+    notes: [
+      'Program beats with two drum kits, 16 or 32 steps, swing, accents, nudges and ratchets.',
+      'Balance the kit in the Mixer view, with level, pan and sends to a shared delay and reverb.',
+      'Record from the keyboard pads while the transport runs, or start from a genre preset.',
+      'Share the whole pattern in the link and download it as a WAV.',
+      'A new Games & Party section, starting with a word generator for drawing nights.',
+      'Pick easy, medium or hard words, leave the phone face up as a big round clock and keep two team scores without touching the mouse.',
+      'Hear an alarm and feel a vibration when the round ends; the clock flashes red and the next round switches teams.',
+      'The site now has a Spanish edition: the games are published in both languages, with their own preview cards.',
+      'Score a truco game to 30 or 24 on a paper-style board: tap a team to add a point, hold to take one back, and the boxes fill in five points at a time.',
+      'Fill a Generala sheet for six players with every category, the armada or servida value, running totals and the leader highlighted.',
+      'Keep a 10,000 dice game with turn totals, banks and busts, plus the open-with-1,000 rule.',
+    ],
+  },
+  {
     date: '2026-11-12',
     tools: ['/text/text-template/'],
     notes: [

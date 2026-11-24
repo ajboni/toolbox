@@ -1,0 +1,260 @@
+---
+import { DRAWING_WORDS } from '../data/games/drawingWords';
+import { accentClasses } from '../data/site';
+import { BUCKETS } from '../lib/drawingWords';
+import { localeFromPath, type Locale } from '../lib/i18n';
+import SpeakerIcon from './SpeakerIcon.astro';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = DRAWING_WORDS[locale].widget;
+const accent = accentClasses('lime');
+
+const labelClass = 'flex flex-col gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400';
+const selectClass =
+  'rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
+const secondaryButton =
+  'rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500';
+const primaryButton = `rounded-full px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${accent.bg}`;
+const roundButton =
+  'flex h-8 w-8 items-center justify-center rounded-full border border-zinc-300 text-zinc-700 transition hover:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500';
+
+const widgetCopy = {
+  ready: copy.ready,
+  readyHint: copy.readyHint,
+  timeUp: copy.timeUp,
+  paused: copy.paused,
+  start: copy.start,
+  startClock: copy.startClock,
+  pause: copy.pause,
+  resume: copy.resume,
+  correct: copy.correct,
+  skip: copy.skip,
+  nextRound: copy.nextRound,
+  turn: copy.turn,
+  teamNames: copy.teamNames,
+  alarm: copy.alarm,
+  muteAlarm: copy.muteAlarm,
+  unmuteAlarm: copy.unmuteAlarm,
+};
+---
+
+<div
+  data-drawing-words
+  data-locale={locale}
+  class="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50 sm:p-6"
+>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="flex flex-wrap items-end gap-4">
+      <label class={labelClass}>
+        <span>{copy.level}</span>
+        <select data-level class={selectClass}>
+          {
+            BUCKETS.map((bucket) => (
+              <option value={bucket} selected={bucket === 'medium'}>
+                {copy.levelNames[bucket]}
+              </option>
+            ))
+          }
+        </select>
+      </label>
+      <label class={labelClass}>
+        <span>{copy.time}</span>
+        <select data-seconds class={selectClass}>
+          <option value="30">30 s</option>
+          <option value="60" selected>60 s</option>
+          <option value="90">90 s</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span
+        data-clock
+        aria-live="off"
+        class="font-mono text-3xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100"
+      >
+        1:00
+      </span>
+      <button type="button" data-start class={primaryButton}>{copy.start}</button>
+      <button type="button" data-reset class={secondaryButton}>{copy.reset}</button>
+      <button
+        type="button"
+        data-alarm-toggle
+        aria-label={copy.alarm}
+        title={copy.muteAlarm}
+        aria-pressed="true"
+        class={roundButton}
+      >
+        <SpeakerIcon />
+      </button>
+    </div>
+  </div>
+
+  <div
+    class="mt-4 grid min-h-44 place-items-center rounded-xl border border-zinc-200 bg-white px-4 py-8 text-center dark:border-zinc-800 dark:bg-zinc-900/60"
+  >
+    <div>
+      <p class="text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+        {copy.word}
+      </p>
+      <p
+        data-word
+        aria-live="polite"
+        class="mt-2 break-words text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-6xl"
+      >
+        {copy.ready}
+      </p>
+      <p data-hint class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">{copy.readyHint}</p>
+    </div>
+  </div>
+
+  <p
+    data-status
+    role="status"
+    hidden
+    class="mt-3 text-center text-sm font-medium text-amber-700 dark:text-amber-400"
+  >
+  </p>
+
+  <div class="mt-4 flex flex-wrap justify-center gap-3">
+    <button type="button" data-correct class:list={[primaryButton]} disabled>
+      {copy.correct}
+    </button>
+    <button type="button" data-skip class={secondaryButton} disabled>{copy.skip}</button>
+  </div>
+
+  <section class="mt-6 sm:mt-8">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        {copy.teams}
+      </h2>
+      <button
+        type="button"
+        data-reset-scores
+        class="text-xs font-medium text-zinc-500 underline decoration-zinc-300 underline-offset-2 transition hover:text-zinc-800 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-100"
+      >
+        {copy.resetScores}
+      </button>
+    </div>
+
+    <div class="mt-2 grid gap-3 sm:grid-cols-2">
+      {
+        copy.teamNames.map((name, index) => (
+          <div
+            data-team={index}
+            class:list={[
+              'rounded-xl border bg-white p-4 transition dark:bg-zinc-900/60',
+              index === 0
+                ? 'border-lime-400 dark:border-lime-600'
+                : 'border-zinc-200 dark:border-zinc-800',
+            ]}
+          >
+            <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{name}</p>
+            <p class="mt-1 flex items-baseline gap-1.5">
+              <span
+                data-score={index}
+                class="text-3xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100"
+              >
+                0
+              </span>
+              <span class="text-xs text-zinc-500 dark:text-zinc-500">{copy.points}</span>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="mt-3 text-center text-sm text-zinc-600 dark:text-zinc-400">
+      <span class="font-medium">{copy.turn}:</span>
+      <span data-turn class="ml-1">{copy.teamNames[0]}</span>
+    </p>
+    <p class="mt-1 hidden text-center text-xs text-zinc-400 sm:block dark:text-zinc-500">
+      {copy.keysHint}
+    </p>
+  </section>
+
+<dialog
+  data-clock-dialog
+  tabindex="-1"
+  aria-label={copy.roundClock}
+  class="m-0 h-dvh max-h-none w-full max-w-none border-0 bg-zinc-50 p-0 text-zinc-900 backdrop:bg-zinc-950/70 dark:bg-zinc-950 dark:text-zinc-100"
+>
+  <div
+    class="relative flex h-full flex-col overflow-hidden px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <p class="flex min-w-0 items-baseline gap-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+        <span class="text-[11px] uppercase tracking-wide">{copy.turn}</span>
+        <span
+          data-clock-team
+          class="truncate text-base font-semibold text-zinc-900 dark:text-zinc-100"
+        >
+        </span>
+      </p>
+      <div class="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          data-alarm-toggle
+          aria-label={copy.alarm}
+          title={copy.muteAlarm}
+          aria-pressed="true"
+          class={roundButton}
+        >
+          <SpeakerIcon />
+        </button>
+        <button type="button" data-clock-exit class={secondaryButton}>{copy.back}</button>
+      </div>
+    </div>
+
+    <div class="relative flex flex-1 min-h-0 flex-col items-center justify-center gap-5 py-6">
+      <p
+        data-big-clock
+        class="font-mono text-[clamp(5rem,26vw,14rem)] font-bold leading-none tracking-tight tabular-nums text-zinc-900 dark:text-zinc-100"
+      >
+        1:00
+      </p>
+      <div class="h-2 w-full max-w-xl overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+        <div
+          data-clock-progress
+          class="h-full w-full rounded-full bg-lime-500 transition-[width] duration-200"
+        >
+        </div>
+      </div>
+      <p
+        data-clock-status
+        role="status"
+        class="min-h-6 text-center text-base font-medium text-zinc-500 dark:text-zinc-400"
+      >
+      </p>
+      <p class="text-center text-xs text-zinc-400 dark:text-zinc-500">{copy.clockHint}</p>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-3">
+      <button type="button" data-clock-pause class={secondaryButton}>{copy.pause}</button>
+      <button type="button" data-clock-next class:list={[primaryButton, 'sm:col-span-3']} hidden>
+        {copy.nextRound}
+      </button>
+      <button type="button" data-clock-correct class={primaryButton} disabled>
+        {copy.correct}
+      </button>
+      <button type="button" data-clock-skip class={secondaryButton} disabled>{copy.skip}</button>
+    </div>
+  </div>
+  <div
+    data-clock-flash
+    class="pointer-events-none absolute inset-0 bg-rose-500/30 opacity-0"
+    aria-hidden="true"
+  >
+  </div>
+</dialog>
+</div>
+
+<script type="application/json" data-drawing-words-copy set:html={JSON.stringify(widgetCopy)}></script>
+
+<script>
+  import '../scripts/drawingWords';
+</script>

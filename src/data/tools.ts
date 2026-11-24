@@ -1,4 +1,5 @@
 import { CONVERTER_PAGES } from './converters';
+import { DEFAULT_LOCALE, type Locale } from '../lib/i18n';
 
 export interface Tool {
   slug: string;
@@ -7,6 +8,10 @@ export interface Tool {
   description: string;
   path: string;
   added: string;
+  es?: {
+    title: string;
+    description: string;
+  };
 }
 
 const CORE_TOOLS: Tool[] = [
@@ -191,6 +196,15 @@ const CORE_TOOLS: Tool[] = [
     added: '2026-11-04',
   },
   {
+    slug: 'drum-machine',
+    category: 'music',
+    title: 'Drum Machine',
+    description:
+      'Program a beat with 808 and 909 style kits, swing, accents and WAV export.',
+    path: '/music/drum-machine/',
+    added: '2026-11-23',
+  },
+  {
     slug: 'case-converter',
     category: 'text',
     title: 'Case Converter',
@@ -326,6 +340,62 @@ const CORE_TOOLS: Tool[] = [
     path: '/sports/padel-score/',
     added: '2026-11-05',
   },
+  {
+    slug: 'drawing-words',
+    category: 'games',
+    title: 'Drawing Word Generator',
+    description:
+      'Get a word for a drawing game, leave the phone face up as a big round clock and hear an alarm at zero.',
+    path: '/games/drawing-words/',
+    added: '2026-11-23',
+    es: {
+      title: 'Generador de Palabras para Dibujar',
+      description:
+        'Sacá una palabra para un juego de dibujar, dejá el teléfono boca arriba como reloj gigante y escuchá la alarma en el cero.',
+    },
+  },
+  {
+    slug: 'truco',
+    category: 'games',
+    title: 'Truco Scoreboard',
+    description:
+      'Keep a truco score for two teams, with quick points for mano, envido, truco, retruco and vale cuatro, and a game to 30 or 24.',
+    path: '/games/truco/',
+    added: '2026-11-23',
+    es: {
+      title: 'Anotador de truco',
+      description:
+        'Anotá un partido de truco entre dos equipos, con puntos rápidos para mano, envido, truco, retruco y vale cuatro, a 30 o a 24.',
+    },
+  },
+  {
+    slug: 'generala',
+    category: 'games',
+    title: 'Generala Score Sheet',
+    description:
+      'Fill a Generala sheet for up to six players, with every category, the armada or servida value, totals and the leader.',
+    path: '/games/generala/',
+    added: '2026-11-23',
+    es: {
+      title: 'Planilla de Generala',
+      description:
+        'Completá una planilla de Generala para hasta seis jugadores, con todas las categorías, valores armados o servidos, totales y quién va primero.',
+    },
+  },
+  {
+    slug: 'diezmil',
+    category: 'games',
+    title: '10,000 Dice Game Scoreboard',
+    description:
+      'Keep a 10,000 dice game score turn by turn: add each roll, bank it or mark a bust, with totals and the open-with-1,000 rule.',
+    path: '/games/diezmil/',
+    added: '2026-11-23',
+    es: {
+      title: 'Anotador de diezmil',
+      description:
+        'Llevá el puntaje del diezmil turno por turno: sumá cada tirada, plantate o marcá el zonzo, con totales y la regla de abrir con 1.000.',
+    },
+  },
 ];
 
 const CONVERTER_TOOLS: Tool[] = CONVERTER_PAGES.map((page) => ({
@@ -341,4 +411,21 @@ export const TOOLS: Tool[] = [...CORE_TOOLS, ...CONVERTER_TOOLS];
 
 export function toolsInCategory(category: string): Tool[] {
   return TOOLS.filter((tool) => tool.category === category);
+}
+
+export interface ToolText {
+  title: string;
+  description: string;
+}
+
+export function toolText(tool: Tool, locale: Locale): ToolText {
+  if (locale === DEFAULT_LOCALE || !tool.es) {
+    return { title: tool.title, description: tool.description };
+  }
+
+  return tool.es;
+}
+
+export function toolPath(tool: Tool, locale: Locale): string {
+  return locale === DEFAULT_LOCALE || !tool.es ? tool.path : `/es${tool.path}`;
 }

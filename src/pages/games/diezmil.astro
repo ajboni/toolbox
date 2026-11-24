@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DiezmilPage from '../../components/DiezmilPage.astro';
+import { DIEZMIL } from '../../data/games/diezmil';
+import { breadcrumbs, webApplication } from '../../lib/jsonld';
+
+const copy = DIEZMIL.en;
+const canonicalPath = '/games/diezmil/';
+
+const jsonLd = [
+  webApplication({
+    name: copy.crumb,
+    description: copy.description,
+    path: canonicalPath,
+  }),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Games & Party', path: '/games/' },
+    { name: copy.crumb, path: canonicalPath },
+  ]),
+];
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <DiezmilPage locale="en" />
+</BaseLayout>

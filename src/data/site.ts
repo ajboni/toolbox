@@ -7,6 +7,7 @@ export const ACCENTS = [
   'sky',
   'teal',
   'fuchsia',
+  'lime',
 ] as const;
 
 export type AccentName = (typeof ACCENTS)[number];
@@ -76,6 +77,13 @@ export const ACCENT_CLASSES: Record<AccentName, AccentClasses> = {
     bgSoft: 'bg-fuchsia-50 dark:bg-fuchsia-950/50',
     borderHover: 'hover:border-fuchsia-400 dark:hover:border-fuchsia-500',
   },
+  lime: {
+    text: 'text-lime-600 dark:text-lime-400',
+    textHover: 'hover:text-lime-700 dark:hover:text-lime-300',
+    bg: 'bg-lime-500 dark:bg-lime-400',
+    bgSoft: 'bg-lime-50 dark:bg-lime-950/50',
+    borderHover: 'hover:border-lime-400 dark:hover:border-lime-500',
+  },
 };
 
 export const DEFAULT_ACCENT: AccentName = 'violet';
@@ -89,6 +97,10 @@ export interface Category {
   name: string;
   description: string;
   accent: AccentName;
+  es?: {
+    name: string;
+    description: string;
+  };
 }
 
 export const SITE = {
@@ -99,6 +111,12 @@ export const SITE = {
     'A growing pile of tiny, no-nonsense web tools. No sign-up, no bloat. Just open a page and get the answer.',
   author: '@ajboni',
   locale: 'en',
+} as const;
+
+export const SITE_ES = {
+  tagline: 'Un montón de herramientas chicas y útiles.',
+  description:
+    'Un montón de herramientas web chicas y sin vueltas. Sin registro, sin relleno. Abres una página y ya tienes la respuesta.',
 } as const;
 
 export const CATEGORIES: Category[] = [
@@ -131,6 +149,16 @@ export const CATEGORIES: Category[] = [
     name: 'Sports',
     description: 'Scoreboards and match helpers for padel and other racket sports.',
     accent: 'amber',
+  },
+  {
+    slug: 'games',
+    name: 'Games & Party',
+    description: 'Score sheets and party-game helpers for tabletop nights.',
+    accent: 'lime',
+    es: {
+      name: 'Juegos y partidas',
+      description: 'Planillas de puntaje y ayudas para juegos de mesa y reuniones.',
+    },
   },
   {
     slug: 'text',

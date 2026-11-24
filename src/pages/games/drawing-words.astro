@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DrawingWordsPage from '../../components/DrawingWordsPage.astro';
+import { DRAWING_WORDS } from '../../data/games/drawingWords';
+import { breadcrumbs, webApplication } from '../../lib/jsonld';
+
+const copy = DRAWING_WORDS.en;
+const canonicalPath = '/games/drawing-words/';
+
+const jsonLd = [
+  webApplication({
+    name: copy.crumb,
+    description: copy.description,
+    path: canonicalPath,
+  }),
+  breadcrumbs([
+    { name: 'Home', path: '/' },
+    { name: 'Games & Party', path: '/games/' },
+    { name: copy.crumb, path: canonicalPath },
+  ]),
+];
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <DrawingWordsPage locale="en" />
+</BaseLayout>
