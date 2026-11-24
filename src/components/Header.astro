@@ -2,20 +2,25 @@
 import BrandLogo from './BrandLogo.astro';
 import FullscreenIcon from './FullscreenIcon.astro';
 import { SITE } from '../data/site';
+import { localeFromPath, ui, type Locale } from '../lib/i18n';
 
 interface Props {
   focusable?: boolean;
+  locale?: Locale;
 }
 
-const { focusable = false } = Astro.props;
-const isHome = Astro.url.pathname === '/';
+const { focusable = false, locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = ui(locale);
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/es/';
+const homeHref = locale === 'es' ? '/es/' : '/';
+const searchHref = '/search/';
 ---
 
 <header
   class="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-zinc-200 bg-white/90 px-4 py-2 backdrop-blur sm:px-8 sm:py-3 lg:hidden dark:border-zinc-800 dark:bg-zinc-950/90"
 >
   <a
-    href="/"
+    href={homeHref}
     aria-current={isHome ? 'page' : undefined}
     class="flex items-center gap-2 text-base font-semibold tracking-tight hover:opacity-80"
   >
@@ -28,7 +33,7 @@ const isHome = Astro.url.pathname === '/';
         <button
           type="button"
           data-focus-toggle
-          aria-label="Full screen"
+          aria-label={copy.fullScreen}
           class="rounded-lg border border-zinc-200 p-2 text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900"
         >
           <FullscreenIcon class="h-5 w-5" />
@@ -36,9 +41,9 @@ const isHome = Astro.url.pathname === '/';
       )
     }
     <a
-      href="/search/"
+      href={searchHref}
       data-search-open
-      aria-label="Search tools"
+      aria-label={copy.searchTools}
       aria-keyshortcuts="Control+K Meta+K"
       class="rounded-lg border border-zinc-200 p-2 text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900"
     >
@@ -57,7 +62,7 @@ const isHome = Astro.url.pathname === '/';
       aria-controls="sidebar"
       class="rounded-lg border border-zinc-200 p-2 text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900"
     >
-      <span class="sr-only">Toggle navigation</span>
+      <span class="sr-only">{copy.toggleNavigation}</span>
       <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
         <path
           fill-rule="evenodd"

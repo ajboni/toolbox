@@ -5,9 +5,19 @@ import Sidebar from '../components/Sidebar.astro';
 import Footer from '../components/Footer.astro';
 import SearchPalette from '../components/SearchPalette.astro';
 import FullscreenIcon from '../components/FullscreenIcon.astro';
-import { SITE, findCategory } from '../data/site';
-import { TOOLS } from '../data/tools';
+import { findCategory } from '../data/site';
+import { TOOLS, toolText } from '../data/tools';
+import { alternatePaths } from '../data/translations';
 import { ANALYTICS } from '../data/analytics';
+import {
+  DEFAULT_LOCALE,
+  HREFLANG,
+  localizePath,
+  localeFromPath,
+  searchIndexPath,
+  ui,
+  type Locale,
+} from '../lib/i18n';
 import '../styles/global.css';
 
 interface Props {
@@ -18,6 +28,7 @@ interface Props {
   noindex?: boolean;
   wide?: boolean;
   focusFill?: boolean;
+  locale?: Locale;
 }
 
 const {
@@ -28,18 +39,29 @@ const {
   noindex,
   wide = false,
   focusFill = false,
+  locale = localeFromPath(canonicalPath),
 } = Astro.props;
+const copy = ui(locale);
+const alternates = alternatePaths(canonicalPath);
+const basePath = localizePath(canonicalPath, DEFAULT_LOCALE);
 const focusTool = TOOLS.find(
-  (tool) => canonicalPath === tool.path || canonicalPath.startsWith(tool.path),
+  (tool) => basePath === tool.path || basePath.startsWith(tool.path),
 );
-const toolPath = focusTool?.path === canonicalPath ? canonicalPath : undefined;
+const toolPath = focusTool?.path === basePath ? canonicalPath : undefined;
 const focusable = Boolean(focusTool);
 const focusCategory = focusTool ? findCategory(focusTool.category) : undefined;
-const focusLabel = focusTool?.title ?? title.split(' · ')[0];
+const focusCategoryName = focusCategory
+  ? (focusCategory.es && locale === 'es' ? focusCategory.es.name : focusCategory.name)
+  : undefined;
+const focusLabel = focusTool ? toolText(focusTool, locale).title : title.split(' · ')[0];
 ---
 
 <!doctype html>
-<html lang={SITE.locale}>
+<html
+  lang={HREFLANG[locale]}
+  data-locale={locale}
+  data-search-index={searchIndexPath(locale)}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -50,6 +72,8 @@ const focusLabel = focusTool?.title ?? title.split(' · ')[0];
       canonicalPath={canonicalPath}
       jsonLd={jsonLd}
       noindex={noindex}
+      locale={locale}
+      alternates={alternates}
     />
     {
       ANALYTICS.cfToken && (
@@ -70,18 +94,18 @@ const focusLabel = focusTool?.title ?? title.split(' · ')[0];
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-zinc-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white dark:focus:bg-zinc-100 dark:focus:text-zinc-900"
     >
-      Skip to content
+      {copy.skipToContent}
     </a>
 
     <div class="lg:flex" data-app-shell>
-      <Header focusable={focusable} />
+      <Header focusable={focusable} locale={locale} />
       <div
         data-sidebar-overlay
         hidden
         class="fixed inset-0 z-30 bg-zinc-950/50 lg:hidden"
       >
       </div>
-      <Sidebar />
+      <Sidebar locale={locale} />
       <div class="flex min-w-0 flex-1 flex-col" data-main-column>
         {
           focusable && (
@@ -93,7 +117,7 @@ const focusLabel = focusTool?.title ?? title.split(' · ')[0];
                 {focusCategory && (
                   <span class="hidden items-center gap-2 sm:flex">
                     <span class="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                      {focusCategory.name}
+                      {focusCategoryName}
                     </span>
                     <span class="text-zinc-300 dark:text-zinc-700" aria-hidden="true">
                       /
@@ -108,11 +132,11 @@ const focusLabel = focusTool?.title ?? title.split(' · ')[0];
                 type="button"
                 data-focus-toggle
                 data-focus-exit
-                aria-label="Exit full screen"
+                aria-label={copy.exitFullScreen}
                 class="-mr-1.5 inline-flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
               >
                 <FullscreenIcon exit class="h-4 w-4" />
-                <span>Exit</span>
+                <span>{copy.exit}</span>
               </button>
             </div>
           )
@@ -131,7 +155,7 @@ const focusLabel = focusTool?.title ?? title.split(' · ')[0];
                 type="button"
                 data-focus-toggle
                 data-focus-enter
-                aria-label="Full screen"
+                aria-label={copy.fullScreen}
                 class="absolute right-4 top-6 z-10 hidden rounded-lg border border-zinc-200 p-2 text-zinc-600 transition hover:bg-zinc-100 lg:inline-flex sm:right-8 sm:top-10 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900"
               >
                 <FullscreenIcon class="h-5 w-5" />
@@ -140,11 +164,11 @@ const focusLabel = focusTool?.title ?? title.split(' · ')[0];
           }
           <slot />
         </main>
-        <Footer wide={wide} />
+        <Footer wide={wide} locale={locale} alternates={alternates} />
       </div>
     </div>
 
-    <SearchPalette />
+    <SearchPalette locale={locale} />
 
     <script>
       import '../scripts/sidebar';

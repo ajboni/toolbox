@@ -172,6 +172,7 @@ export function renderRecents(
   container: HTMLElement,
   items: SearchItem[],
   variant: ResultsVariant,
+  label = 'Recent',
 ): HTMLAnchorElement[] {
   container.replaceChildren();
 
@@ -183,7 +184,7 @@ export function renderRecents(
   }));
 
   return appendGroup(container, {
-    label: 'Recent',
+    label,
     accent: null,
     items: ranked,
     variant,

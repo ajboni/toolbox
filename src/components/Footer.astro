@@ -1,11 +1,29 @@
 ---
-import { SITE } from '../data/site';
+import { SITE, SITE_ES } from '../data/site';
+import { otherLocale } from '../data/translations';
+import {
+  HREFLANG,
+  LANGUAGE_LABEL,
+  localeFromPath,
+  ui,
+  type Locale,
+} from '../lib/i18n';
 
 interface Props {
   wide?: boolean;
+  locale?: Locale;
+  alternates?: Partial<Record<Locale, string>>;
 }
 
-const { wide = false } = Astro.props;
+const {
+  wide = false,
+  locale = localeFromPath(Astro.url.pathname),
+  alternates = {},
+} = Astro.props;
+const copy = ui(locale);
+const tagline = locale === 'es' ? SITE_ES.tagline : SITE.tagline;
+const altLocale = otherLocale(locale);
+const altHref = alternates[altLocale];
 const year = new Date().getFullYear();
 ---
 
@@ -16,14 +34,14 @@ const year = new Date().getFullYear();
       wide ? 'max-w-6xl' : 'max-w-4xl',
     ]}
   >
-    <p>{SITE.name} · {SITE.tagline}</p>
+    <p>{SITE.name} · {tagline}</p>
     <p>
-      &copy; {year} {SITE.name}. Built as a static site.
+      &copy; {year} {SITE.name}. {copy.builtAsStatic}
       <a
         href="/search/"
         class="ml-2 font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
       >
-        Search
+        {copy.search}
       </a>
       <a
         href="/changelog/"
@@ -31,6 +49,18 @@ const year = new Date().getFullYear();
       >
         Changelog
       </a>
+      {
+        altHref && (
+          <a
+            href={altHref}
+            hreflang={HREFLANG[altLocale]}
+            lang={HREFLANG[altLocale]}
+            class="ml-2 font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+          >
+            {LANGUAGE_LABEL[altLocale]}
+          </a>
+        )
+      }
     </p>
   </div>
 </footer>

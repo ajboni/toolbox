@@ -5,8 +5,14 @@ import {
   searchItems,
   type SearchItem,
 } from '../lib/search';
+import { isLocale, localeFromPath, searchIndexPath, ui } from '../lib/i18n';
 import { loadRecents, rememberTool } from './recentTools';
 import { renderGroups, renderMessage, renderRecents } from './searchResults';
+
+const locale = document.documentElement.dataset.locale;
+const currentLocale = isLocale(locale) ? locale : localeFromPath(window.location.pathname);
+const copy = ui(currentLocale);
+const indexUrl = searchIndexPath(currentLocale);
 
 const dialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
 const input = dialog?.querySelector<HTMLInputElement>('[data-search-input]');
@@ -28,7 +34,7 @@ function ensureIndex(): Promise<SearchItem[]> {
   if (indexPromise) return indexPromise;
 
   indexState = 'loading';
-  indexPromise = fetch('/search.json')
+  indexPromise = fetch(indexUrl)
     .then((response) => {
       if (!response.ok) throw new Error(`Search index returned ${response.status}`);
       return response.json();
@@ -74,7 +80,7 @@ function render(query: string): void {
   allLink.href = trimmed ? `/search/?q=${encodeURIComponent(trimmed)}` : '/search/';
 
   if (indexState === 'loading' || indexState === 'idle') {
-    renderMessage(results, 'Loading tools…', 'The search index is on its way.');
+    renderMessage(results, copy.loadingTitle, copy.loadingBody);
     status.textContent = '';
     options = [];
     setActive(-1, false);
@@ -82,7 +88,7 @@ function render(query: string): void {
   }
 
   if (indexState === 'error') {
-    renderMessage(results, 'Search is unavailable', 'Open the full search page instead.');
+    renderMessage(results, copy.unavailableTitle, copy.unavailableBody);
     status.textContent = '';
     options = [];
     setActive(-1, false);
@@ -95,19 +101,15 @@ function render(query: string): void {
       .filter((item): item is SearchItem => item !== undefined);
 
     if (recents.length > 0) {
-      options = renderRecents(results, recents, 'palette');
+      options = renderRecents(results, recents, 'palette', copy.recent);
       options.forEach((option, index) => {
         option.id = `search-option-${index}`;
       });
-      status.textContent = `${items.length} tools indexed`;
+      status.textContent = copy.toolsIndexed(items.length);
       setActive(0, false);
     } else {
-      renderMessage(
-        results,
-        'Search the toolbox',
-        'Type a tool name, category or keyword. Press Enter to browse everything.',
-      );
-      status.textContent = `${items.length} tools indexed`;
+      renderMessage(results, copy.searchHintTitle, copy.searchHintBody);
+      status.textContent = copy.toolsIndexed(items.length);
       options = [];
       setActive(-1, false);
     }
@@ -118,12 +120,8 @@ function render(query: string): void {
   const total = groups.reduce((count, group) => count + group.items.length, 0);
 
   if (total === 0) {
-    renderMessage(
-      results,
-      'No tools found',
-      'Try a shorter word, or press Enter to see the full directory.',
-    );
-    status.textContent = 'No results';
+    renderMessage(results, copy.noToolsTitle, copy.noToolsBody);
+    status.textContent = copy.noResults;
     options = [];
     setActive(-1, false);
     return;
@@ -133,7 +131,7 @@ function render(query: string): void {
   options.forEach((option, index) => {
     option.id = `search-option-${index}`;
   });
-  status.textContent = `${total} result${total === 1 ? '' : 's'}`;
+  status.textContent = copy.resultCount(total);
   setActive(0, false);
 }
 

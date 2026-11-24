@@ -7,9 +7,17 @@ interface Props {
   href: string;
   accent?: AccentName;
   isNew?: boolean;
+  newLabel?: string;
 }
 
-const { title, description, href, accent = DEFAULT_ACCENT, isNew = false } = Astro.props;
+const {
+  title,
+  description,
+  href,
+  accent = DEFAULT_ACCENT,
+  isNew = false,
+  newLabel = 'New',
+} = Astro.props;
 const colors = accentClasses(accent);
 ---
 
@@ -27,7 +35,7 @@ const colors = accentClasses(accent);
     {
       isNew && (
         <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-          New
+          {newLabel}
         </span>
       )
     }

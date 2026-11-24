@@ -1,10 +1,18 @@
 ---
 import BrandLogo from './BrandLogo.astro';
 import { CATEGORIES, SITE, accentClasses } from '../data/site';
-import { toolsInCategory } from '../data/tools';
+import { toolPath, toolText, toolsInCategory } from '../data/tools';
+import { localeFromPath, ui, type Locale } from '../lib/i18n';
 
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = ui(locale);
 const pathname = Astro.url.pathname;
-const isHome = pathname === '/';
+const homeHref = locale === 'es' ? '/es/' : '/';
+const isHome = pathname === '/' || pathname === '/es/';
 const isSearch = pathname === '/search/';
 const isActive = (path: string) =>
   pathname === path || (path !== '/' && pathname.startsWith(path));
@@ -16,7 +24,7 @@ const isActive = (path: string) =>
   class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col overflow-y-auto border-r border-zinc-200 bg-white px-4 py-5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 dark:border-zinc-800 dark:bg-zinc-950"
 >
   <a
-    href="/"
+    href={homeHref}
     aria-current={isHome ? 'page' : undefined}
     class:list={[
       'mb-5 flex items-center gap-2.5 rounded-lg px-2 py-1 text-lg font-semibold tracking-tight',
@@ -29,7 +37,7 @@ const isActive = (path: string) =>
     {SITE.name}
   </a>
 
-  <nav aria-label="Tools" class="flex flex-col gap-1 text-sm">
+  <nav aria-label={copy.toolsNav} class="flex flex-col gap-1 text-sm">
     <a
       href="/search/"
       data-search-open
@@ -50,7 +58,7 @@ const isActive = (path: string) =>
             clip-rule="evenodd"
           />
         </svg>
-        Search
+        {copy.search}
       </span>
       <kbd
         data-search-kbd
@@ -64,12 +72,14 @@ const isActive = (path: string) =>
       CATEGORIES.map((category) => {
         const tools = toolsInCategory(category.slug);
         const accent = accentClasses(category.accent);
-        const categoryPath = `/${category.slug}/`;
+        const translated = locale === 'es' && Boolean(category.es);
+        const categoryName = translated ? category.es!.name : category.name;
+        const categoryPath = translated ? `/es/${category.slug}/` : `/${category.slug}/`;
         const categoryOverviewActive = pathname === categoryPath;
         return (
           <details open={isActive(categoryPath)} class="group">
             <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900 [&::-webkit-details-marker]:hidden">
-              <span>{category.name}</span>
+              <span>{categoryName}</span>
               <svg
                 class="h-4 w-4 shrink-0 text-zinc-400 transition-transform group-open:rotate-90"
                 viewBox="0 0 20 20"
@@ -95,15 +105,16 @@ const isActive = (path: string) =>
                       : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100',
                   ]}
                 >
-                  Overview
+                  {copy.overview}
                 </a>
               </li>
               {tools.map((tool) => {
-                const toolActive = isActive(tool.path);
+                const href = toolPath(tool, locale);
+                const toolActive = isActive(href);
                 return (
                   <li>
                     <a
-                      href={tool.path}
+                      href={href}
                       aria-current={toolActive ? 'page' : undefined}
                       class:list={[
                         'block rounded-lg px-3 py-1.5',
@@ -112,14 +123,14 @@ const isActive = (path: string) =>
                           : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100',
                       ]}
                     >
-                      {tool.title}
+                      {toolText(tool, locale).title}
                     </a>
                   </li>
                 );
               })}
               {tools.length === 0 && (
                 <li class="px-3 py-1.5 text-zinc-400 dark:text-zinc-600">
-                  Coming soon
+                  {copy.comingSoon}
                 </li>
               )}
             </ul>

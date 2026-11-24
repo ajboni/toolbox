@@ -34,9 +34,10 @@ function render(items: SearchItem[]): void {
 }
 
 const paths = loadRecents().slice(0, MAX_HOME_RECENTS);
+const indexUrl = document.documentElement.dataset.searchIndex ?? '/search.json';
 
 if (root && list && paths.length > 0) {
-  fetch('/search.json')
+  fetch(indexUrl)
     .then((response) => {
       if (!response.ok) throw new Error(`Search index returned ${response.status}`);
       return response.json();

@@ -22,6 +22,7 @@ const schema = { q: 'string', cat: 'string' } as const;
 const defaults = { q: '', cat: 'all' };
 const categoryOrder = CATEGORIES.map((category) => category.slug);
 const categories = new Map(CATEGORIES.map((category) => [category.slug, category]));
+const indexUrl = document.documentElement.dataset.searchIndex ?? '/search.json';
 
 let items: SearchItem[] = [];
 let indexState: 'loading' | 'ready' | 'error' = 'loading';
@@ -175,7 +176,7 @@ if (input) input.value = query;
 setPills();
 render();
 
-fetch('/search.json')
+fetch(indexUrl)
   .then((response) => {
     if (!response.ok) throw new Error(`Search index returned ${response.status}`);
     return response.json();

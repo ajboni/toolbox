@@ -1,9 +1,17 @@
 ---
+import { localeFromPath, ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = ui(locale);
 ---
 
 <dialog
   data-search-dialog
-  aria-label="Search tools"
+  aria-label={copy.searchTools}
   class="mx-auto mt-[8vh] mb-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-950/50 backdrop:backdrop-blur-sm sm:mt-[10vh] dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
 >
   <div class="flex flex-col">
@@ -28,10 +36,10 @@
         aria-controls="search-results"
         aria-autocomplete="list"
         aria-keyshortcuts="Control+K Meta+K"
-        aria-label="Search tools"
+        aria-label={copy.searchTools}
         autocomplete="off"
         spellcheck="false"
-        placeholder="Search tools, categories or keywords…"
+        placeholder={copy.searchPlaceholder}
         class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
       />
       <kbd
@@ -45,13 +53,13 @@
       id="search-results"
       data-search-results
       role="listbox"
-      aria-label="Search results"
+      aria-label={copy.searchResults}
       class="max-h-[min(60vh,28rem)] overflow-y-auto px-2 pb-2"
     >
       <div class="px-4 py-10 text-center">
-        <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Search the toolbox</p>
+        <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{copy.searchHintTitle}</p>
         <p class="mx-auto mt-1 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">
-          Type a tool name, category or keyword. Press Enter to browse everything.
+          {copy.searchHintBody}
         </p>
       </div>
     </div>
@@ -61,13 +69,13 @@
     >
       <span data-search-status aria-live="polite"></span>
       <div class="flex items-center gap-3">
-        <span class="hidden sm:inline">↑↓ navigate · ↵ open · esc close</span>
+        <span class="hidden sm:inline">{copy.navigateHint}</span>
         <a
           data-search-all
           href="/search/"
           class="font-medium text-zinc-700 hover:underline dark:text-zinc-300"
         >
-          All results
+          {copy.allResults}
         </a>
       </div>
     </div>

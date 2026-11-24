@@ -1,6 +1,14 @@
 ---
-import { SITE } from '../data/site';
+import { SITE, SITE_ES } from '../data/site';
 import { shortDescription } from '../lib/seo';
+import {
+  DEFAULT_LOCALE,
+  HREFLANG,
+  OG_LOCALE,
+  localeFromPath,
+  ogImagePath,
+  type Locale,
+} from '../lib/i18n';
 
 interface Props {
   title: string;
@@ -8,19 +16,41 @@ interface Props {
   canonicalPath: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
+  locale?: Locale;
+  alternates?: Partial<Record<Locale, string>>;
 }
 
-const { title, description, canonicalPath, jsonLd, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  canonicalPath,
+  jsonLd,
+  noindex = false,
+  locale = localeFromPath(canonicalPath),
+  alternates = {},
+} = Astro.props;
 
-const canonical = new URL(canonicalPath, Astro.site ?? SITE.url).href;
-const ogImage = new URL('/og-default.png', Astro.site ?? SITE.url).href;
+const siteUrl = Astro.site ?? SITE.url;
+const canonical = new URL(canonicalPath, siteUrl).href;
+const ogImage = new URL(ogImagePath(locale), siteUrl).href;
 const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
 const ogTitle = title.includes(SITE.name)
   ? title.replace(new RegExp(`\\s*[|·–-]\\s*${SITE.name}$`), '')
   : title;
 const ogDescription = shortDescription(description);
-const ogImageAlt = `${SITE.name}: ${SITE.tagline}`;
+const tagline = locale === 'es' ? SITE_ES.tagline : SITE.tagline;
+const ogImageAlt = `${SITE.name}: ${tagline}`;
 const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const alternateLinks = (Object.entries(alternates) as [Locale, string][])
+  .filter(([, path]) => Boolean(path))
+  .map(([alternateLocale, path]) => ({
+    hreflang: HREFLANG[alternateLocale],
+    href: new URL(path, siteUrl).href,
+  }));
+const defaultAlternate = alternates[DEFAULT_LOCALE];
+const alternateOgLocales = (Object.keys(alternates) as Locale[])
+  .filter((alternateLocale) => alternateLocale !== locale)
+  .map((alternateLocale) => OG_LOCALE[alternateLocale]);
 ---
 
 <title>{fullTitle}</title>
@@ -28,9 +58,17 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <link rel="canonical" href={canonical} />
 <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 {noindex && <meta name="robots" content="noindex, follow" />}
+{
+  alternateLinks.map((link) => (
+    <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+  ))
+}
+{defaultAlternate && <link rel="alternate" hreflang="x-default" href={new URL(defaultAlternate, siteUrl).href} />}
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={OG_LOCALE[locale]} />
+{alternateOgLocales.map((value) => <meta property="og:locale:alternate" content={value} />)}
 <meta property="og:title" content={ogTitle} />
 <meta property="og:description" content={ogDescription} />
 <meta property="og:url" content={canonical} />

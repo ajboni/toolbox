@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, SITE_ES, CATEGORIES } from '../../data/site';
+import { toolPath, toolsInCategory } from '../../data/tools';
+import { breadcrumbs, webApplication } from '../../lib/jsonld';
+
+const canonicalPath = '/es/';
+const games = toolsInCategory('games');
+const gamesCategory = CATEGORIES.find((category) => category.slug === 'games');
+const gamesName = gamesCategory?.es?.name ?? 'Juegos y partidas';
+
+const jsonLd = [
+  webApplication({
+    name: SITE.name,
+    description: SITE_ES.description,
+    path: canonicalPath,
+  }),
+  breadcrumbs([{ name: 'Inicio', path: canonicalPath }]),
+];
+---
+
+<BaseLayout
+  title={`${SITE.name} · Herramientas chicas y útiles`}
+  description={SITE_ES.description}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+  locale="es"
+>
+  <section>
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{SITE.name}</h1>
+      <span
+        class="rounded-full border border-zinc-200 px-2.5 py-0.5 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+      >
+        Español
+      </span>
+    </div>
+    <p class="mt-4 max-w-xl text-zinc-600 dark:text-zinc-400">{SITE_ES.description}</p>
+    <p class="mt-3 max-w-xl text-sm text-zinc-500 dark:text-zinc-400">
+      Por ahora hay una parte en español: los juegos de mesa. El resto de las herramientas está en
+      <a
+        href="/"
+        hreflang="en"
+        lang="en"
+        class="font-medium underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-500 dark:decoration-zinc-700"
+      >
+        inglés
+      </a>.
+    </p>
+  </section>
+
+  <section class="mt-10">
+    <h2 class="text-xl font-semibold tracking-tight">{gamesName}</h2>
+    <p class="mt-2 max-w-xl text-sm text-zinc-600 dark:text-zinc-400">
+      Planillas y ayudas para una noche de juegos, en el teléfono que ya está sobre la mesa.
+    </p>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+      {
+        games.map((tool) => (
+          <a
+            href={toolPath(tool, 'es')}
+            class="block rounded-xl border border-zinc-200 p-5 transition hover:border-lime-400 hover:shadow-sm dark:border-zinc-800 dark:hover:border-lime-500"
+          >
+            <h3 class="flex items-center gap-2 text-base font-semibold">
+              <span class="h-2 w-2 rounded-full bg-lime-500 dark:bg-lime-400" aria-hidden="true" />
+              {tool.es?.title ?? tool.title}
+            </h3>
+            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+              {tool.es?.description ?? tool.description}
+            </p>
+          </a>
+        ))
+      }
+    </div>
+
+    <p class="mt-4 text-sm">
+      <a
+        href="/es/games/"
+        class="font-medium text-zinc-700 underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-500 dark:text-zinc-300 dark:decoration-zinc-700"
+      >
+        Ver {gamesName}
+      </a>
+    </p>
+  </section>
+
+  <section class="mt-10 max-w-xl">
+    <a
+      href="/search/"
+      data-search-open
+      aria-keyshortcuts="Control+K Meta+K"
+      class="flex w-full items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left text-sm text-zinc-500 transition hover:border-zinc-300 hover:text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200"
+    >
+      <svg class="h-4 w-4 shrink-0 text-zinc-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          d="M9 3.5a5.5 5.5 0 1 0 3.4 9.84l3.13 3.13a.75.75 0 1 0 1.06-1.06l-3.13-3.13A5.5 5.5 0 0 0 9 3.5ZM5 9a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      <span class="flex-1">Buscar en toda la caja de herramientas…</span>
+      <kbd
+        data-search-kbd
+        class="hidden rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400 sm:block dark:border-zinc-700 dark:text-zinc-500"
+      >
+        Ctrl K
+      </kbd>
+    </a>
+  </section>
+</BaseLayout>

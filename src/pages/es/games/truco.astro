@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TrucoPage from '../../../components/TrucoPage.astro';
+import { TRUCO } from '../../../data/games/truco';
+import { breadcrumbs, webApplication } from '../../../lib/jsonld';
+
+const copy = TRUCO.es;
+const canonicalPath = '/es/games/truco/';
+
+const jsonLd = [
+  webApplication({
+    name: copy.crumb,
+    description: copy.description,
+    path: canonicalPath,
+  }),
+  breadcrumbs([
+    { name: 'Inicio', path: '/es/' },
+    { name: 'Juegos y partidas', path: '/es/games/' },
+    { name: copy.crumb, path: canonicalPath },
+  ]),
+];
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+  locale="es"
+>
+  <TrucoPage locale="es" />
+</BaseLayout>

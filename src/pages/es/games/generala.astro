@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GeneralaPage from '../../../components/GeneralaPage.astro';
+import { GENERALA } from '../../../data/games/generala';
+import { breadcrumbs, webApplication } from '../../../lib/jsonld';
+
+const copy = GENERALA.es;
+const canonicalPath = '/es/games/generala/';
+
+const jsonLd = [
+  webApplication({
+    name: copy.crumb,
+    description: copy.description,
+    path: canonicalPath,
+  }),
+  breadcrumbs([
+    { name: 'Inicio', path: '/es/' },
+    { name: 'Juegos y partidas', path: '/es/games/' },
+    { name: copy.crumb, path: canonicalPath },
+  ]),
+];
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+  locale="es"
+>
+  <GeneralaPage locale="es" />
+</BaseLayout>
