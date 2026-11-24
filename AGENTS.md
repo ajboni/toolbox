@@ -37,15 +37,16 @@ considering a change done.
 ## Structure
 
 ```
-astro.config.mjs        # site URL, sitemap, tailwind vite plugin
-public/                 # static assets, CNAME, robots.txt, favicon
+astro.config.mjs        # site URL, i18n, sitemap, tailwind vite plugin
+public/                 # static assets, CNAME, robots.txt, favicon, OG cards
 src/
-  data/                 # site config, tools registry, occasions, offsets
+  data/                 # site config, tools registry, games, changelog
   lib/                  # pure logic + helpers (tests live next to them)
   layouts/BaseLayout    # <html>, head/SEO, sidebar, footer
   components/           # Sidebar, Header, Footer, SeoHead, ToolCard, widgets
   scripts/              # client-side entrypoints imported by components
   pages/                # file-based routes (one file = one URL)
+  pages/es/             # Spanish routes, same slugs, mirrored by hand
   styles/global.css     # Tailwind entrypoint
 tasks/                  # todo / done / ideas notes
 ```
@@ -111,6 +112,36 @@ open.
 6. Link the tool from its category page and cross-link related tools.
 7. Set `added` to the release date in `src/data/tools.ts` (`converters.ts` for
    converter pages) and add the changelog entry in `src/data/changelog.ts`.
+8. Optional: publish a Spanish version under `src/pages/es/<category>/<tool>.astro`,
+   add an `es` block to the registry and pass `locale="es"` (see Languages).
+
+## Languages
+
+The default language is English (`SITE.locale`). Spanish is published page by
+page, so `/es/` is a small live branch and not a mirror full of holes.
+
+- A page exists in Spanish only when it has a counterpart: a tool with an `es`
+  block in `src/data/tools.ts`, or a category with `es` in `src/data/site.ts`.
+  `alternatePaths()` in `src/data/translations.ts` builds the `hreflang` pairs
+  from those entries, and the footer only shows the switch when the
+  counterpart exists.
+- Spanish routes live in `src/pages/es/...`, keep the same slug as English and
+  pass `locale="es"` to `BaseLayout`.
+- UI strings come from `ui(locale)` in `src/lib/i18n.ts`. Never hardcode a
+  label in a component that renders in both languages. Tool and category names
+  come from `toolText()` and `category.es`.
+- Keep the shell complete: inside `/es/`, the sidebar and the search palette
+  still list every tool, with English titles and a link to the English page
+  when there is no translation. No dead ends.
+- `SeoHead` emits a self-referencing `canonical`, the reciprocal `hreflang`
+  links plus `x-default`, and `og:locale` (`es_AR`). Spanish pages use
+  `/og-default.es.png`.
+- Client scripts read the index URL from `<html data-search-index>`:
+  `/search.json` in English, `/es/search.json` in Spanish.
+- No automatic redirects by `Accept-Language` and no fallback pages. An unbuilt
+  `/es/` route is a 404, which beats duplicate content.
+- When a translated tool formats numbers or dates, pass the page locale to
+  `Intl`. The current Spanish pages only print integers.
 
 ## Shareable URLs (query strings)
 
