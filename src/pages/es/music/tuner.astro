@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import TunerWidget from '../../../components/TunerWidget.astro';
+import { TUNER_COPY } from '../../../data/pages/tuner';
+
+const canonicalPath = '/es/music/tuner/';
+---
+
+<ToolPage copy={TUNER_COPY.es} canonicalPath={canonicalPath} category="music" locale="es">
+  <TunerWidget locale="es" />
+</ToolPage>

@@ -91,6 +91,10 @@ describe('formatAdded', () => {
     expect(formatAdded('2026-11-04')).toBe('Nov 4');
   });
 
+  it('formats the date in the page locale', () => {
+    expect(formatAdded('2026-11-04', 'es')).toBe('4 nov');
+  });
+
   it('falls back to a dash for invalid dates', () => {
     expect(formatAdded('soon')).toBe('–');
   });

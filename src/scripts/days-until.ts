@@ -6,12 +6,19 @@ import {
   parseISODate,
   toISODate,
 } from '../lib/dates';
+import { DAYS_UNTIL_WIDGET } from '../data/pages/daysUntil';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { wireShare } from './ui';
 
 const schema = { date: 'date' } as const;
 
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = DAYS_UNTIL_WIDGET[locale];
+
 function formatLongDate(date: Date): string {
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(locale === 'es' ? 'es-AR' : 'en-US', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -25,7 +32,6 @@ function initRoot(root: HTMLElement): void {
   const numberEl = root.querySelector<HTMLElement>('[data-result-days]');
   const labelEl = root.querySelector<HTMLElement>('[data-result-label]');
   const detailEl = root.querySelector<HTMLElement>('[data-result-detail]');
-  const shareBtn = root.querySelector<HTMLButtonElement>('[data-share]');
   if (!numberEl) return;
 
   const defaultDate = nextNewYear();
@@ -54,19 +60,24 @@ function initRoot(root: HTMLElement): void {
     if (days > 0) {
       const { weeks, remainderDays, months } = humanizeDays(days);
       numberEl.textContent = String(days);
-      if (labelEl) labelEl.textContent = days === 1 ? 'day' : 'days';
+      if (labelEl) labelEl.textContent = days === 1 ? copy.day : copy.days;
       if (detailEl) {
-        detailEl.textContent = `That's about ${weeks} weeks and ${remainderDays} days, or roughly ${months} months. Target: ${formatLongDate(target)}.`;
+        detailEl.textContent = copy.detailFuture(
+          weeks,
+          remainderDays,
+          months,
+          formatLongDate(target),
+        );
       }
     } else if (days === 0) {
       numberEl.textContent = '0';
-      if (labelEl) labelEl.textContent = 'days';
-      if (detailEl) detailEl.textContent = `It's today: ${formatLongDate(target)}.`;
+      if (labelEl) labelEl.textContent = copy.days;
+      if (detailEl) detailEl.textContent = copy.detailToday(formatLongDate(target));
     } else {
       const { days: abs } = humanizeDays(days);
       numberEl.textContent = String(abs);
-      if (labelEl) labelEl.textContent = 'days ago';
-      if (detailEl) detailEl.textContent = `That date was ${formatLongDate(target)}.`;
+      if (labelEl) labelEl.textContent = copy.daysAgo;
+      if (detailEl) detailEl.textContent = copy.detailPast(formatLongDate(target));
     }
   };
 
@@ -85,20 +96,7 @@ function initRoot(root: HTMLElement): void {
     input.addEventListener('change', onInput);
   }
 
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      const original = shareBtn.textContent;
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = 'Link copied';
-      } catch {
-        shareBtn.textContent = 'Copy failed';
-      }
-      window.setTimeout(() => {
-        shareBtn.textContent = original;
-      }, 1500);
-    });
-  }
+  wireShare(root);
 
   if (mode === 'picker') {
     window.addEventListener('popstate', () => {

@@ -1,3 +1,5 @@
+import type { Locale } from './i18n';
+
 export interface TipSplit {
   tipAmount: number;
   total: number;
@@ -26,8 +28,8 @@ export function splitTip(
   };
 }
 
-export function formatMoney(value: number): string {
-  return new Intl.NumberFormat('en-US', {
+export function formatMoney(value: number, locale: Locale = 'en'): string {
+  return new Intl.NumberFormat(locale === 'es' ? 'es-AR' : 'en-US', {
     style: 'currency',
     currency: 'USD',
   }).format(value);

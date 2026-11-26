@@ -1,5 +1,6 @@
 import type { CodeFormat } from './codeFormat';
 import type { DiffSummary, DiffType } from './diff';
+import type { Locale } from './i18n';
 
 export const DIFF_ROW_BASE = 'flex min-h-5 text-xs leading-5';
 export const DIFF_GUTTER =
@@ -23,8 +24,6 @@ export const VIEW_BUTTON_ACTIVE =
 export const VIEW_BUTTON_INACTIVE =
   'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100';
 
-export const DIFF_TOO_LARGE = 'Input is too large to compare line by line';
-
 export const DIFF_ROW_TINT: Record<DiffType, string> = {
   same: '',
   add: 'bg-emerald-50 dark:bg-emerald-950/40',
@@ -43,15 +42,29 @@ export const DIFF_SIGN_COLOR: Record<DiffType, string> = {
   remove: 'text-rose-600 dark:text-rose-400',
 };
 
-export function describeDiff(summary: DiffSummary): string {
-  if (summary.added === 0 && summary.removed === 0) return 'No changes';
+export function describeDiff(summary: DiffSummary, locale: Locale = 'en'): string {
+  if (summary.added === 0 && summary.removed === 0) {
+    return locale === 'es' ? 'Sin cambios' : 'No changes';
+  }
+  if (locale === 'es') {
+    const additions = `${summary.added} ${summary.added === 1 ? 'alta' : 'altas'}`;
+    const removals = `${summary.removed} ${summary.removed === 1 ? 'baja' : 'bajas'}`;
+    return `${additions}, ${removals}`;
+  }
   const additions = `${summary.added} addition${summary.added === 1 ? '' : 's'}`;
   const removals = `${summary.removed} removal${summary.removed === 1 ? '' : 's'}`;
   return `${additions}, ${removals}`;
 }
 
-export function describeDetectedFormat(format: CodeFormat | null, enabled: boolean): string {
-  if (!format) return 'Plain text';
+export function describeDetectedFormat(
+  format: CodeFormat | null,
+  enabled: boolean,
+  locale: Locale = 'en',
+): string {
+  if (!format) return locale === 'es' ? 'Texto plano' : 'Plain text';
   const label = format === 'json' ? 'JSON' : 'XML';
+  if (locale === 'es') {
+    return enabled ? `${label} · formateado para comparar` : `${label} · mostrado sin formato`;
+  }
   return enabled ? `${label} · formatted for comparison` : `${label} · shown raw`;
 }

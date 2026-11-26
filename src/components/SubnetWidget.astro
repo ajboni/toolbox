@@ -1,37 +1,50 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { SUBNET_WIDGET } from '../data/pages/subnet';
 import { subnetInfo } from '../lib/subnet';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'teal' } = Astro.props;
+const { accent = 'teal', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = SUBNET_WIDGET[locale];
+const numberFormat = new Intl.NumberFormat(locale);
 const accentColor = accentClasses(accent).text;
 
 const DEFAULT_CIDR = '192.168.1.0/24';
-const initial = subnetInfo(DEFAULT_CIDR);
+const initial = subnetInfo(DEFAULT_CIDR, locale);
 
 const fields = initial.ok
   ? [
-      { key: 'broadcast', label: 'Broadcast', value: initial.info.broadcast },
-      { key: 'firstHost', label: 'First host', value: initial.info.firstHost ?? '–' },
-      { key: 'lastHost', label: 'Last host', value: initial.info.lastHost ?? '–' },
-      { key: 'netmask', label: 'Netmask', value: initial.info.netmask },
-      { key: 'wildcard', label: 'Wildcard', value: initial.info.wildcard },
+      { key: 'broadcast', label: copy.broadcast, value: initial.info.broadcast },
+      { key: 'firstHost', label: copy.firstHost, value: initial.info.firstHost ?? '–' },
+      { key: 'lastHost', label: copy.lastHost, value: initial.info.lastHost ?? '–' },
+      { key: 'netmask', label: copy.netmask, value: initial.info.netmask },
+      { key: 'wildcard', label: copy.wildcard, value: initial.info.wildcard },
       {
         key: 'totalAddresses',
-        label: 'Total addresses',
-        value: initial.info.totalAddresses.toLocaleString('en-US'),
+        label: copy.totalAddresses,
+        value: numberFormat.format(initial.info.totalAddresses),
       },
       {
         key: 'usableHosts',
-        label: 'Usable hosts',
-        value: initial.info.usableHosts.toLocaleString('en-US'),
+        label: copy.usableHosts,
+        value: numberFormat.format(initial.info.usableHosts),
       },
     ]
   : [];
 const initialHeadline = initial.ok ? `${initial.info.network}/${initial.info.prefix}` : '–';
+
+function noteFor(info: { type: string; usableHosts: number }): string {
+  if (info.type === 'host') return copy.singleHost;
+  if (info.type === 'point-to-point') return copy.pointToPoint;
+  return copy.usableHostsNote(numberFormat.format(info.usableHosts));
+}
+
+const initialNote = initial.ok ? noteFor(initial.info) : '';
 
 const inputClass =
   'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
@@ -43,7 +56,7 @@ const inputClass =
 >
   <label class="mx-auto flex max-w-lg flex-col gap-1">
     <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-      IPv4 address or CIDR block
+      {copy.inputLabel}
     </span>
     <input
       type="text"
@@ -72,9 +85,7 @@ const inputClass =
       {initialHeadline}
     </p>
     <p data-note class="mx-auto mt-3 max-w-md text-sm text-zinc-600 dark:text-zinc-400">
-      {initial.ok
-        ? `${initial.info.usableHosts.toLocaleString('en-US')} usable hosts in this block.`
-        : ''}
+      {initialNote}
     </p>
   </div>
 
@@ -102,7 +113,7 @@ const inputClass =
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

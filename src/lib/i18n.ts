@@ -33,6 +33,22 @@ export function localeFromPath(path: string): Locale {
   return path === '/es' || path.startsWith('/es/') ? 'es' : DEFAULT_LOCALE;
 }
 
+export function homePath(locale: Locale): string {
+  return localizePath('/', locale);
+}
+
+export function searchPath(locale: Locale): string {
+  return localizePath('/search/', locale);
+}
+
+export function changelogPath(locale: Locale): string {
+  return localizePath('/changelog/', locale);
+}
+
+export function categoryPath(slug: string, locale: Locale): string {
+  return localizePath(`/${slug}/`, locale);
+}
+
 export function searchIndexPath(locale: Locale): string {
   return locale === DEFAULT_LOCALE ? '/search.json' : '/es/search.json';
 }
@@ -69,6 +85,33 @@ export interface UiCopy {
   noToolsTitle: string;
   noToolsBody: string;
   noResults: string;
+  breadcrumb: string;
+  howItWorks: string;
+  language: string;
+  linkCopied: string;
+  copied: string;
+  copyFailed: string;
+  home: string;
+  changelog: string;
+  categories: string;
+  latestAdditions: string;
+  whatsNew: string;
+  allTools: string;
+  searchAndFilter: string;
+  all: string;
+  filterByCategory: string;
+  freeInstant: string;
+  englishOnlyNote: string;
+  searchIntro: string;
+  enableJs: string;
+  searchUnavailableBody: string;
+  searchNoToolsBody: string;
+  searchNoToolsCategoryBody: string;
+  changelogIntro: string;
+  changelogLegacyNote: string;
+  homeTitle: string;
+  homeIntro: (count: number) => string;
+  toolCount: (count: number) => string;
   toolsIndexed: (count: number) => string;
   resultCount: (count: number) => string;
 }
@@ -101,6 +144,37 @@ const ENGLISH: UiCopy = {
   noToolsTitle: 'No tools found',
   noToolsBody: 'Try a shorter word, or press Enter to see the full directory.',
   noResults: 'No results',
+  breadcrumb: 'Breadcrumb',
+  language: 'Language',
+  howItWorks: 'How it works',
+  linkCopied: 'Link copied',
+  copied: 'Copied',
+  copyFailed: 'Copy failed',
+  home: 'Home',
+  changelog: 'Changelog',
+  categories: 'Categories',
+  latestAdditions: 'Latest additions',
+  whatsNew: "What's new",
+  allTools: 'All tools',
+  searchAndFilter: 'Search and filter',
+  all: 'All',
+  filterByCategory: 'Filter by category',
+  freeInstant: 'Free, instant and no sign-up required.',
+  englishOnlyNote: 'Tools without a Spanish version open in English.',
+  searchIntro:
+    'Find a tool by name, category or keyword. Filters are shareable, and the full directory is always one click away.',
+  enableJs:
+    'Enable JavaScript to search live. You can still browse every tool in the directory below.',
+  searchUnavailableBody: 'Reload the page, or browse every tool from the home page.',
+  searchNoToolsBody: 'Try another word, or press All to browse everything.',
+  searchNoToolsCategoryBody: 'Try another word, or switch back to All.',
+  changelogIntro:
+    'Every new tool and improvement, newest first. Follow what changed and jump straight to the tool.',
+  changelogLegacyNote: 'Entries published before the Spanish edition are shown in English.',
+  homeTitle: 'A pile of small, useful web tools',
+  homeIntro: (count) =>
+    `A pile of ${count} small, useful web tools. Every tool lives on its own page: open it, get your answer, close it.`,
+  toolCount: (count) => `${count} tool${count === 1 ? '' : 's'}`,
   toolsIndexed: (count) => `${count} tools indexed`,
   resultCount: (count) => `${count} result${count === 1 ? '' : 's'}`,
 };
@@ -113,11 +187,11 @@ const SPANISH: UiCopy = {
   toggleNavigation: 'Mostrar u ocultar la navegación',
   search: 'Buscar',
   searchTools: 'Buscar herramientas',
-  searchPlaceholder: 'Busca una herramienta, categoría o palabra clave…',
+  searchPlaceholder: 'Buscá una herramienta, categoría o palabra clave…',
   searchResults: 'Resultados de búsqueda',
-  searchHintTitle: 'Busca en la caja de herramientas',
+  searchHintTitle: 'Buscá en la caja de herramientas',
   searchHintBody:
-    'Escribe el nombre de una herramienta, una categoría o una palabra clave. Pulsa Enter para ver todo.',
+    'Escribí el nombre de una herramienta, una categoría o una palabra clave. Apretá Enter para ver todo.',
   navigateHint: '↑↓ navegar · ↵ abrir · esc cerrar',
   allResults: 'Ver todos los resultados',
   overview: 'Resumen',
@@ -130,10 +204,42 @@ const SPANISH: UiCopy = {
   loadingTitle: 'Cargando herramientas…',
   loadingBody: 'El índice de búsqueda está en camino.',
   unavailableTitle: 'La búsqueda no está disponible',
-  unavailableBody: 'Abre la página de búsqueda completa mientras tanto.',
+  unavailableBody: 'Abrí la página de búsqueda completa mientras tanto.',
   noToolsTitle: 'No encontramos herramientas',
-  noToolsBody: 'Prueba con una palabra más corta o pulsa Enter para ver el directorio completo.',
+  noToolsBody: 'Probá con una palabra más corta o apretá Enter para ver el directorio completo.',
   noResults: 'Sin resultados',
+  breadcrumb: 'Migas de pan',
+  language: 'Idioma',
+  howItWorks: 'Cómo funciona',
+  linkCopied: 'Enlace copiado',
+  copied: 'Copiado',
+  copyFailed: 'No se pudo copiar',
+  home: 'Inicio',
+  changelog: 'Novedades',
+  categories: 'Categorías',
+  latestAdditions: 'Últimas herramientas',
+  whatsNew: 'Novedades',
+  allTools: 'Todas las herramientas',
+  searchAndFilter: 'Buscar y filtrar',
+  all: 'Todas',
+  filterByCategory: 'Filtrar por categoría',
+  freeInstant: 'Gratis, al instante y sin registro.',
+  englishOnlyNote: 'Las herramientas sin versión en español se abren en inglés.',
+  searchIntro:
+    'Encontrá una herramienta por nombre, categoría o palabra clave. Los filtros se comparten y el directorio completo está siempre a un clic.',
+  enableJs:
+    'Activá JavaScript para buscar en vivo. Igual podés recorrer todas las herramientas en el directorio de abajo.',
+  searchUnavailableBody: 'Recargá la página o recorré todas las herramientas desde el inicio.',
+  searchNoToolsBody: 'Probá con otra palabra o tocá Todas para ver todo.',
+  searchNoToolsCategoryBody: 'Probá con otra palabra o volvé a Todas.',
+  changelogIntro:
+    'Cada herramienta nueva y cada mejora, de la más reciente a la más vieja. Mirá qué cambió y saltá directo a la herramienta.',
+  changelogLegacyNote:
+    'Las entradas publicadas antes de la edición en español se muestran en inglés.',
+  homeTitle: 'Herramientas chicas y útiles',
+  homeIntro: (count) =>
+    `Un montón de ${count} herramientas web chicas y útiles. Cada una tiene su propia página: la abrís, te da la respuesta y la cerrás.`,
+  toolCount: (count) => `${count} herramienta${count === 1 ? '' : 's'}`,
   toolsIndexed: (count) => `${count} herramientas indexadas`,
   resultCount: (count) => `${count} resultado${count === 1 ? '' : 's'}`,
 };

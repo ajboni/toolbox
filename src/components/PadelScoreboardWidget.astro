@@ -1,9 +1,19 @@
 ---
 import { accentClasses } from '../data/site';
-import { DEFAULT_COLORS, DEFAULT_NAMES } from '../lib/padel';
+import { PADEL_WIDGET } from '../data/pages/padelScore';
+import { DEFAULT_COLORS, defaultNames } from '../lib/padel';
+import { localeFromPath, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = PADEL_WIDGET[locale];
+const names = defaultNames(locale);
 
 const teams = DEFAULT_COLORS.map((color, index) => ({
-  name: DEFAULT_NAMES[index],
+  name: names[index],
   color: accentClasses(color),
 }));
 
@@ -27,21 +37,21 @@ const panelClass =
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
       <p class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        Match
+        {copy.match}
       </p>
       <p data-mode-label class="mt-0.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-        Best of 3 · Golden point
+        {copy.bestOf3} · {copy.goldenPoint}
       </p>
     </div>
     <div class="flex items-center gap-2">
       <span
         data-clock
-        aria-label="Match time"
+        aria-label={copy.matchTime}
         class="font-mono text-2xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100"
       >
         00:00
       </span>
-      <button type="button" data-clock-toggle class={secondaryButton}>Start</button>
+      <button type="button" data-clock-toggle class={secondaryButton}>{copy.start}</button>
     </div>
   </div>
 
@@ -57,7 +67,7 @@ const panelClass =
   >
     <div class="overflow-x-auto">
       <table class="w-full table-fixed border-collapse text-center text-sm">
-        <caption class="sr-only">Padel scoreboard</caption>
+        <caption class="sr-only">{copy.scoreboard}</caption>
         <colgroup>
           <col />
           <col data-set-col="0" class="w-6 sm:w-10" />
@@ -72,7 +82,7 @@ const panelClass =
           <tr
             class="border-b border-zinc-200 text-[11px] uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
           >
-            <th scope="col" class="px-2 py-2 text-left font-medium sm:px-3">Team</th>
+            <th scope="col" class="px-2 py-2 text-left font-medium sm:px-3">{copy.team}</th>
             {
               setNumbers.map((number, index) => (
                 <th
@@ -85,14 +95,14 @@ const panelClass =
                   ]}
                 >
                   <span aria-hidden="true">{number}</span>
-                  <span class="sr-only">Set {number}</span>
+                  <span class="sr-only">{copy.setLabel(number)}</span>
                 </th>
               ))
             }
-            <th scope="col" data-sets-head class="px-1 py-2 font-medium">Sets</th>
+            <th scope="col" data-sets-head class="px-1 py-2 font-medium">{copy.sets}</th>
             <th scope="col" data-points-head class="px-1 py-2 font-medium">
-              <span aria-hidden="true">Pts</span>
-              <span class="sr-only">Points</span>
+              <span aria-hidden="true">{copy.pts}</span>
+              <span class="sr-only">{copy.points}</span>
             </th>
           </tr>
         </thead>
@@ -105,8 +115,8 @@ const panelClass =
                     <button
                       type="button"
                       data-color={index}
-                      aria-label={`Change ${teams[index].name} color`}
-                      title="Change color"
+                      aria-label={copy.changeTeamColor(teams[index].name)}
+                      title={copy.changeColor}
                       class:list={[
                         'h-3 w-3 shrink-0 rounded-full ring-1 ring-zinc-300 ring-offset-1 transition hover:ring-zinc-500 dark:ring-zinc-700 dark:ring-offset-zinc-900',
                         teams[index].color.bg,
@@ -119,7 +129,7 @@ const panelClass =
                       maxlength="24"
                       autocomplete="off"
                       spellcheck="false"
-                      aria-label={`Team ${index + 1} name`}
+                      aria-label={copy.teamName(index)}
                       class:list={[
                         'min-w-0 w-full border-b border-transparent bg-transparent px-0 py-0.5 text-sm font-semibold focus:border-zinc-400 focus:outline-none dark:focus:border-zinc-500',
                         teams[index].color.text,
@@ -131,7 +141,7 @@ const panelClass =
                         'shrink-0 text-xs text-emerald-500',
                         index === 1 && 'hidden',
                       ]}
-                      title="Serving"
+                      title={copy.serving}
                       aria-hidden="true"
                     >
                       ●
@@ -177,7 +187,7 @@ const panelClass =
     data-status
     class="mt-3 text-center text-sm font-medium text-zinc-700 dark:text-zinc-300"
   >
-    Team 1 to serve
+    {copy.toServe(teams[0].name)}
   </p>
   <p data-live class="sr-only" aria-live="polite"></p>
 
@@ -201,7 +211,7 @@ const panelClass =
             teams[index].color.text,
           ]}
         >
-          <span class="text-[11px] font-medium uppercase tracking-wide opacity-80">Point</span>
+          <span class="text-[11px] font-medium uppercase tracking-wide opacity-80">{copy.point}</span>
           <span data-point-name={index} class="mt-0.5 max-w-full truncate text-base">
             {teams[index].name}
           </span>
@@ -211,53 +221,53 @@ const panelClass =
   </div>
 
   <div class="mt-4 flex flex-wrap items-center gap-2">
-    <button type="button" data-undo class={secondaryButton} disabled>Undo</button>
-    <button type="button" data-copy-result class={secondaryButton}>Copy result</button>
-    <button type="button" data-new class={secondaryButton}>New match</button>
+    <button type="button" data-undo class={secondaryButton} disabled>{copy.undo}</button>
+    <button type="button" data-copy-result class={secondaryButton}>{copy.copyResult}</button>
+    <button type="button" data-new class={secondaryButton}>{copy.newMatch}</button>
   </div>
   <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-    Keys: 1 and 2 add a point, U undoes the last one.
+    {copy.keysHint}
   </p>
 
   <details
     data-settings
     class="mt-3 rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60"
   >
-    <summary class={summaryClass}>Match settings</summary>
+    <summary class={summaryClass}>{copy.settings}</summary>
     <div class={panelClass}>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="flex flex-col gap-1">
-          <span class={labelText}>Match type</span>
+          <span class={labelText}>{copy.matchType}</span>
           <select data-mode class={selectClass}>
-            <option value="full" selected>Full match</option>
-            <option value="tiebreak">Tie-break only</option>
+            <option value="full" selected>{copy.fullMatch}</option>
+            <option value="tiebreak">{copy.tiebreakOnly}</option>
           </select>
         </label>
         <label data-full-setting class="flex flex-col gap-1">
-          <span class={labelText}>Best of</span>
+          <span class={labelText}>{copy.bestOf}</span>
           <select data-best-of class={selectClass}>
-            <option value="1">Single set</option>
-            <option value="3" selected>Best of 3</option>
-            <option value="5">Best of 5</option>
+            <option value="1">{copy.singleSet}</option>
+            <option value="3" selected>{copy.bestOf3}</option>
+            <option value="5">{copy.bestOf5}</option>
           </select>
         </label>
         <label data-full-setting class="flex flex-col gap-1">
-          <span class={labelText}>At 40-40</span>
+          <span class={labelText}>{copy.atForty}</span>
           <select data-scoring class={selectClass}>
-            <option value="golden" selected>Golden point</option>
-            <option value="advantage">Advantage</option>
+            <option value="golden" selected>{copy.goldenPoint}</option>
+            <option value="advantage">{copy.advantage}</option>
           </select>
         </label>
         <label class="flex flex-col gap-1">
-          <span class={labelText}>First serve</span>
+          <span class={labelText}>{copy.firstServe}</span>
           <select data-first-server class={selectClass}>
-            <option value="0" selected>Team 1</option>
-            <option value="1">Team 2</option>
+            <option value="0" selected>{copy.team1}</option>
+            <option value="1">{copy.team2}</option>
           </select>
         </label>
       </div>
       <p data-tiebreak-note class="hidden text-xs text-zinc-500 dark:text-zinc-400">
-        The tie-break is played to 7 points, with a two-point lead.
+        {copy.tiebreakNote}
       </p>
       <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
         <input
@@ -265,11 +275,11 @@ const panelClass =
           data-wake
           class="h-4 w-4 rounded border-zinc-300 text-amber-600 focus:ring-amber-500 dark:border-zinc-700 dark:bg-zinc-900"
         />
-        Keep the screen on
+        {copy.keepScreenOn}
       </label>
       <p data-wake-note class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
       <p data-settings-lock class="hidden text-xs text-zinc-500 dark:text-zinc-400">
-        Settings are locked once the match starts. Use New match to change the format.
+        {copy.settingsLocked}
       </p>
     </div>
   </details>
@@ -278,7 +288,7 @@ const panelClass =
     data-share
     class="mt-3 rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60"
   >
-    <summary class={summaryClass}>Share</summary>
+    <summary class={summaryClass}>{copy.share}</summary>
     <div class={panelClass}>
       <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
         <input
@@ -287,23 +297,21 @@ const panelClass =
           class="mt-0.5 h-4 w-4 rounded border-zinc-300 text-amber-600 focus:ring-amber-500 dark:border-zinc-700 dark:bg-zinc-900"
         />
         <span>
-          <span class="font-medium">Include team names in the link</span>
+          <span class="font-medium">{copy.includeNames}</span>
           <span class="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">
-            Names are not encrypted. They travel in the URL and may appear in browser
-            history or chat previews.
+            {copy.namesWarning}
           </span>
         </span>
       </label>
       <p class="text-xs text-zinc-500 dark:text-zinc-400">
-        The link is a snapshot of the score at this moment. Copy a new one after the next
-        point.
+        {copy.snapshot}
       </p>
       <button
         type="button"
         data-copy-link
         class="rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
       >
-        Copy match link
+        {copy.copyMatchLink}
       </button>
     </div>
   </details>

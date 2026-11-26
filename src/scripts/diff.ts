@@ -1,6 +1,5 @@
 import { beautifyForDiff, type IndentMode } from '../lib/codeFormat';
 import {
-  DIFF_TOO_LARGE,
   DIFF_ROW_BASE,
   DIFF_ROW_TINT,
   DIFF_SIGN,
@@ -20,6 +19,8 @@ import {
   describeDetectedFormat,
   describeDiff,
 } from '../lib/diffView';
+import { DIFF_WIDGET } from '../data/pages/diff';
+import { DEFAULT_LOCALE, isLocale, ui } from '../lib/i18n';
 import {
   diffIsTooLarge,
   diffLines,
@@ -36,6 +37,11 @@ import { readUrlState, writeUrlState } from '../lib/urlState';
 import { flash } from './ui';
 
 const CONTENT_KEY = 'diff:content';
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = DIFF_WIDGET[locale];
+const labels = ui(locale);
 
 const schema = {
   a: 'string',
@@ -162,8 +168,8 @@ function initRoot(root: HTMLElement): void {
 
     if (formatABox) formatABox.disabled = formattedA.format === null;
     if (formatBBox) formatBBox.disabled = formattedB.format === null;
-    if (hintA) hintA.textContent = describeDetectedFormat(formattedA.format, formatA);
-    if (hintB) hintB.textContent = describeDetectedFormat(formattedB.format, formatB);
+    if (hintA) hintA.textContent = describeDetectedFormat(formattedA.format, formatA, locale);
+    if (hintB) hintB.textContent = describeDetectedFormat(formattedB.format, formatB, locale);
 
     const textA = formatA ? formattedA.text : inputA.value;
     const textB = formatB ? formattedB.text : inputB.value;
@@ -178,7 +184,7 @@ function initRoot(root: HTMLElement): void {
     if (diffIsTooLarge(textA, textB)) {
       outputSplit.replaceChildren();
       outputUnified.replaceChildren();
-      if (summaryEl) summaryEl.textContent = DIFF_TOO_LARGE;
+      if (summaryEl) summaryEl.textContent = copy.tooLarge;
       return;
     }
 
@@ -187,7 +193,7 @@ function initRoot(root: HTMLElement): void {
     });
     latestLines = lines;
     if (copyButton) copyButton.disabled = false;
-    if (summaryEl) summaryEl.textContent = describeDiff(diffSummary(lines));
+    if (summaryEl) summaryEl.textContent = describeDiff(diffSummary(lines), locale);
 
     if (showSplit) {
       outputSplit.replaceChildren(...splitDiffLines(lines).map(splitRowElement));
@@ -278,9 +284,9 @@ function initRoot(root: HTMLElement): void {
     if (!latestLines) return;
     try {
       await navigator.clipboard.writeText(diffText(latestLines));
-      await flash(copyButton, 'Copied');
+      await flash(copyButton, labels.copied);
     } catch {
-      await flash(copyButton, 'Copy failed');
+      await flash(copyButton, labels.copyFailed);
     }
   });
 

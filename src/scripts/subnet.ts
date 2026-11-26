@@ -1,4 +1,6 @@
 import { subnetInfo } from '../lib/subnet';
+import { SUBNET_WIDGET } from '../data/pages/subnet';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { wireShare } from './ui';
 
@@ -14,13 +16,15 @@ const OUT_KEYS = [
   'usableHosts',
 ] as const;
 
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = SUBNET_WIDGET[locale];
+const numberFormat = new Intl.NumberFormat(locale);
+
 function noteFor(info: { type: string; usableHosts: number }): string {
-  const hosts = info.usableHosts.toLocaleString('en-US');
-  if (info.type === 'host') return 'Single host (/32): one usable address.';
-  if (info.type === 'point-to-point') {
-    return 'Point-to-point link (/31): both addresses are usable.';
-  }
-  return `${hosts} usable hosts in this block.`;
+  if (info.type === 'host') return copy.singleHost;
+  if (info.type === 'point-to-point') return copy.pointToPoint;
+  return copy.usableHostsNote(numberFormat.format(info.usableHosts));
 }
 
 function initRoot(root: HTMLElement): void {
@@ -42,7 +46,7 @@ function initRoot(root: HTMLElement): void {
 
   const paint = (): void => {
     const cidr = input.value;
-    const result = subnetInfo(cidr);
+    const result = subnetInfo(cidr, locale);
 
     if (result.ok) {
       const { info } = result;
@@ -56,8 +60,8 @@ function initRoot(root: HTMLElement): void {
       setOut('lastHost', info.lastHost ?? '–');
       setOut('netmask', info.netmask);
       setOut('wildcard', info.wildcard);
-      setOut('totalAddresses', info.totalAddresses.toLocaleString('en-US'));
-      setOut('usableHosts', info.usableHosts.toLocaleString('en-US'));
+      setOut('totalAddresses', numberFormat.format(info.totalAddresses));
+      setOut('usableHosts', numberFormat.format(info.usableHosts));
       if (noteEl) noteEl.textContent = noteFor(info);
     } else {
       if (errorEl) {

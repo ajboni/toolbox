@@ -2,12 +2,24 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   daysUntil,
+  formatYmd,
   humanizeDays,
   nextAnnualOccurrence,
   nextNewYear,
   parseISODate,
   toISODate,
 } from './dates';
+
+describe('formatYmd', () => {
+  it('formats years, months and days in English', () => {
+    expect(formatYmd({ years: 1, months: 1, days: 1 })).toBe('1 year, 1 month and 1 day');
+  });
+
+  it('uses Spanish plurals', () => {
+    expect(formatYmd({ years: 1, months: 1, days: 1 }, 'es')).toBe('1 año, 1 mes y 1 día');
+    expect(formatYmd({ years: 0, months: 10, days: 24 }, 'es')).toBe('10 meses y 24 días');
+  });
+});
 
 describe('parseISODate', () => {
   it('parses a valid date', () => {

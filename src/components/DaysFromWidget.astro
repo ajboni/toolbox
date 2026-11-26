@@ -1,25 +1,35 @@
 ---
 import { addDays, humanizeDays, toISODate } from '../lib/dates';
 import { accentClasses, type AccentName, DEFAULT_ACCENT } from '../data/site';
+import { DAYS_FROM_WIDGET } from '../data/pages/daysFrom';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   mode?: 'picker' | 'offset';
   days?: number;
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { mode = 'picker', days = 30, accent = DEFAULT_ACCENT } = Astro.props;
+const {
+  mode = 'picker',
+  days = 30,
+  accent = DEFAULT_ACCENT,
+  locale = localeFromPath(Astro.url.pathname),
+} = Astro.props;
+const copy = DAYS_FROM_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
+const localeTag = locale === 'es' ? 'es-AR' : 'en-US';
 
 const start = new Date();
 const result = addDays(start, days);
-const resultLong = result.toLocaleDateString('en-US', {
+const resultLong = result.toLocaleDateString(localeTag, {
   weekday: 'long',
   year: 'numeric',
   month: 'long',
   day: 'numeric',
 });
-const startLong = start.toLocaleDateString('en-US', {
+const startLong = start.toLocaleDateString(localeTag, {
   weekday: 'long',
   year: 'numeric',
   month: 'long',
@@ -28,10 +38,10 @@ const startLong = start.toLocaleDateString('en-US', {
 const { weeks, remainderDays, days: absDays } = humanizeDays(days);
 const detail =
   days > 0
-    ? `${days} days from ${startLong}, about ${weeks} weeks and ${remainderDays} days.`
+    ? copy.detailFuture(days, startLong, weeks, remainderDays)
     : days < 0
-      ? `${absDays} days before ${startLong}, about ${weeks} weeks and ${remainderDays} days.`
-      : `Same day as ${startLong}.`;
+      ? copy.detailPast(absDays, startLong, weeks, remainderDays)
+      : copy.detailSame(startLong);
 ---
 
 <div
@@ -45,7 +55,7 @@ const detail =
       <div class="mx-auto grid max-w-md gap-4 sm:grid-cols-2">
         <label class="flex flex-col gap-1">
           <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            Start date
+            {copy.startDate}
           </span>
           <input
             type="date"
@@ -56,7 +66,7 @@ const detail =
         </label>
         <label class="flex flex-col gap-1">
           <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            Days
+            {copy.daysLabel}
           </span>
           <input
             type="number"
@@ -91,7 +101,7 @@ const detail =
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

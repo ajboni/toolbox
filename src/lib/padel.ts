@@ -1,4 +1,5 @@
 import { ACCENTS, type AccentName } from '../data/site';
+import { DEFAULT_LOCALE, type Locale } from './i18n';
 
 export type Team = 0 | 1;
 export type MatchMode = 'full' | 'tiebreak';
@@ -46,6 +47,11 @@ export const MAX_POINTS = 1024;
 export const MAX_NAME_LENGTH = 24;
 export const PADEL_STORAGE_KEY = 'padel:match';
 export const DEFAULT_NAMES: [string, string] = ['Team 1', 'Team 2'];
+export const DEFAULT_NAMES_ES: [string, string] = ['Equipo 1', 'Equipo 2'];
+
+export function defaultNames(locale: Locale = DEFAULT_LOCALE): [string, string] {
+  return locale === 'es' ? DEFAULT_NAMES_ES : DEFAULT_NAMES;
+}
 export const DEFAULT_COLORS: [AccentName, AccentName] = ['sky', 'rose'];
 export const DEFAULT_RULES: PadelRules = {
   mode: 'full',
@@ -217,32 +223,53 @@ export function pointLabels(state: ScoreState): [string, string] {
   return [label(a), label(b)];
 }
 
-export function scoreStatus(state: ScoreState, names: [string, string]): string {
+export function scoreStatus(
+  state: ScoreState,
+  names: [string, string],
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   if (state.finished && state.winner !== null) {
-    return `${displayName(names[state.winner], state.winner)} wins`;
+    return locale === 'es'
+      ? `${displayName(names[state.winner], state.winner, locale)} gana`
+      : `${displayName(names[state.winner], state.winner, locale)} wins`;
   }
 
   const server = currentServer(state);
   if (state.tiebreak) {
-    return `Tie-break · ${displayName(names[server], server)} to serve`;
+    return locale === 'es'
+      ? `Tie-break · saca ${displayName(names[server], server, locale)}`
+      : `Tie-break · ${displayName(names[server], server, locale)} to serve`;
   }
 
   if (!state.rules.goldenPoint && state.points[0] >= 3 && state.points[1] >= 3) {
-    if (state.points[0] === state.points[1]) return 'Deuce';
+    if (state.points[0] === state.points[1]) return locale === 'es' ? 'Iguales' : 'Deuce';
     const leader: Team = state.points[0] > state.points[1] ? 0 : 1;
-    return `Advantage ${displayName(names[leader], leader)}`;
+    return locale === 'es'
+      ? `Ventaja ${displayName(names[leader], leader, locale)}`
+      : `Advantage ${displayName(names[leader], leader, locale)}`;
   }
 
   if (state.rules.goldenPoint && state.points[0] === 3 && state.points[1] === 3) {
-    return 'Golden point';
+    return locale === 'es' ? 'Punto de oro' : 'Golden point';
   }
 
-  return `${displayName(names[server], server)} to serve`;
+  return locale === 'es'
+    ? `Saca ${displayName(names[server], server, locale)}`
+    : `${displayName(names[server], server, locale)} to serve`;
 }
 
-export function displayName(name: string | undefined, index: number): string {
+export function displayName(
+  name: string | undefined,
+  index: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   const text = typeof name === 'string' ? name.trim() : '';
-  return text || DEFAULT_NAMES[index] || `Team ${index + 1}`;
+  const fallback =
+    defaultNames(locale)[index] ?? (locale === 'es' ? `Equipo ${index + 1}` : `Team ${index + 1}`);
+  if (!text || text === DEFAULT_NAMES[index] || text === DEFAULT_NAMES_ES[index]) {
+    return fallback;
+  }
+  return text;
 }
 
 export function formatElapsed(ms: number): string {
@@ -260,9 +287,10 @@ export function matchSummary(
   state: ScoreState,
   names: [string, string],
   elapsedMs: number,
+  locale: Locale = DEFAULT_LOCALE,
 ): string {
-  const first = displayName(names[0], 0);
-  const second = displayName(names[1], 1);
+  const first = displayName(names[0], 0, locale);
+  const second = displayName(names[1], 1, locale);
   const lines = ['Padel'];
 
   if (state.rules.mode === 'tiebreak') {
@@ -289,9 +317,17 @@ export function matchSummary(
         ? `${state.points[0]}-${state.points[1]}`
         : `${won[state.winner]}-${won[flipTeam(state.winner)]}`;
     const time = elapsedMs > 0 ? ` · ${formatElapsed(elapsedMs)}` : '';
-    lines.push(`${state.winner === 0 ? first : second} wins ${detail}${time}`);
+    lines.push(
+      locale === 'es'
+        ? `${state.winner === 0 ? first : second} gana ${detail}${time}`
+        : `${state.winner === 0 ? first : second} wins ${detail}${time}`,
+    );
   } else if (elapsedMs > 0) {
-    lines.push(`Match time ${formatElapsed(elapsedMs)}`);
+    lines.push(
+      locale === 'es'
+        ? `Tiempo de partido ${formatElapsed(elapsedMs)}`
+        : `Match time ${formatElapsed(elapsedMs)}`,
+    );
   }
 
   return lines.join('\n');
@@ -332,13 +368,15 @@ export function resetClock(): PadelClock {
 export function createMatch(
   rules: PadelRules = DEFAULT_RULES,
   firstServer: Team = 0,
+  locale: Locale = DEFAULT_LOCALE,
 ): PadelMatch {
+  const names = defaultNames(locale);
   return {
     version: 1,
     rules: { ...rules },
     firstServer,
     log: [],
-    names: [DEFAULT_NAMES[0], DEFAULT_NAMES[1]],
+    names: [names[0], names[1]],
     colors: [DEFAULT_COLORS[0], DEFAULT_COLORS[1]],
     clock: createClock(),
     wakeLock: false,

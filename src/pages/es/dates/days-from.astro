@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import DaysFromWidget from '../../../components/DaysFromWidget.astro';
+import { daysFromCopy } from '../../../data/pages/daysFrom';
+
+const canonicalPath = '/es/dates/days-from/';
+const copy = daysFromCopy('es');
+---
+
+<ToolPage copy={copy} canonicalPath={canonicalPath} category="dates" locale="es">
+  <DaysFromWidget mode="picker" locale="es" />
+</ToolPage>

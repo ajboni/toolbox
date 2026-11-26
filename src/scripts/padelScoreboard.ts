@@ -1,10 +1,12 @@
 import { ACCENTS, accentClasses } from '../data/site';
+import { PADEL_WIDGET } from '../data/pages/padelScore';
 import {
   DEFAULT_COLORS,
-  DEFAULT_NAMES,
+  DEFAULT_RULES,
   PADEL_STORAGE_KEY,
   createMatch,
   currentServer,
+  defaultNames,
   displayName,
   elapsedFor,
   formatElapsed,
@@ -24,9 +26,15 @@ import {
 } from '../lib/padel';
 import { encodeMatch, decodeMatch } from '../lib/padelShare';
 import { readStoredJson, writeStoredJson } from '../lib/persistedState';
+import { DEFAULT_LOCALE, isLocale, ui } from '../lib/i18n';
 import { flash } from './ui';
 
 const KEY = PADEL_STORAGE_KEY;
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = PADEL_WIDGET[locale];
+const labels = ui(locale);
+const fallbackNames = defaultNames(locale);
 
 function initRoot(root: HTMLElement): void {
   const must = <T extends HTMLElement>(selector: string): T => {
@@ -120,7 +128,7 @@ function initRoot(root: HTMLElement): void {
   const wakeApi = (navigator as unknown as { wakeLock?: WakeLockApi }).wakeLock;
   const wakeSupported = Boolean(wakeApi);
 
-  let match: PadelMatch = createMatch();
+  let match: PadelMatch = createMatch(DEFAULT_RULES, 0, locale);
   let noticeTimer: number | null = null;
   let resetTimer: number | null = null;
   let sentinel: WakeSentinel | null = null;
@@ -152,7 +160,7 @@ function initRoot(root: HTMLElement): void {
     history.replaceState(null, '', location.pathname + location.search);
 
     if (!decoded) {
-      showNotice('That match link could not be read. Using the saved match or a new one.');
+      showNotice(copy.invalidLink);
       return null;
     }
 
@@ -174,12 +182,12 @@ function initRoot(root: HTMLElement): void {
     if (shared) {
       shared.wakeLock = stored?.wakeLock ?? false;
       writeStoredJson(KEY, shared, 'session');
-      showNotice('Shared match loaded. You can keep scoring or start a new match.');
+      showNotice(copy.sharedLoaded);
       return shared;
     }
 
     if (stored) migrateStoredColors(stored);
-    return stored ?? createMatch();
+    return stored ?? createMatch(DEFAULT_RULES, 0, locale);
   }
 
   function paintClock(): void {
@@ -187,25 +195,23 @@ function initRoot(root: HTMLElement): void {
     clockEl.textContent = formatElapsed(elapsed);
 
     if (scoreNow().finished) {
-      clockToggle.textContent = 'Final';
+      clockToggle.textContent = copy.final;
       clockToggle.disabled = true;
       return;
     }
 
     clockToggle.disabled = false;
     clockToggle.textContent = match.clock.running
-      ? 'Pause'
+      ? copy.pause
       : elapsed > 0
-        ? 'Resume'
-        : 'Start';
+        ? copy.resume
+        : copy.start;
   }
 
   function paintWake(): void {
     wakeInput.disabled = !wakeSupported;
     wakeInput.checked = match.wakeLock;
-    wakeNote.textContent = wakeSupported
-      ? ''
-      : 'Screen wake lock is not supported in this browser.';
+    wakeNote.textContent = wakeSupported ? '' : copy.wakeUnsupported;
     wakeNote.classList.toggle('hidden', wakeSupported);
   }
 
@@ -221,12 +227,13 @@ function initRoot(root: HTMLElement): void {
     const points =
       score.finished || score.rules.mode === 'tiebreak'
         ? ''
-        : `, ${labels[0]}-${labels[1]} in the ${
-            score.tiebreak ? 'tie-break' : 'current game'
+        : `, ${labels[0]}-${labels[1]} ${
+            score.tiebreak ? copy.inTiebreak : copy.inCurrentGame
           }`;
-    return `${names[0]} versus ${names[1]}: ${setText}${points}. ${scoreStatus(
+    return `${names[0]} ${copy.versus} ${names[1]}: ${setText}${points}. ${scoreStatus(
       score,
       names,
+      locale,
     )}.`;
   }
 
@@ -242,10 +249,10 @@ function initRoot(root: HTMLElement): void {
     const full = match.rules.mode === 'full';
     const visibleSets = full ? score.sets.length + (score.finished ? 0 : 1) : 0;
 
-    const format = match.rules.bestOf === 1 ? 'Single set' : `Best of ${match.rules.bestOf}`;
+    const format = copy.bestOfLabel(match.rules.bestOf);
     modeLabel.textContent = full
-      ? `${format} · ${match.rules.goldenPoint ? 'Golden point' : 'Advantage'}`
-      : 'Tie-break to 7';
+      ? `${format} · ${match.rules.goldenPoint ? copy.goldenPoint : copy.advantage}`
+      : copy.tiebreakTo7;
 
     const firstOption = firstServerSelect.options.item(0);
     const secondOption = firstServerSelect.options.item(1);
@@ -268,16 +275,16 @@ function initRoot(root: HTMLElement): void {
       const name = names[index];
 
       colorButtons[index].className = `h-3 w-3 shrink-0 rounded-full ring-1 ring-zinc-300 ring-offset-1 transition hover:ring-zinc-500 dark:ring-zinc-700 dark:ring-offset-zinc-900 ${color.bg}`;
-      colorButtons[index].setAttribute('aria-label', `Change ${name} color`);
+      colorButtons[index].setAttribute('aria-label', copy.changeTeamColor(name));
 
       nameInputs[index].className = `min-w-0 w-full border-b border-transparent bg-transparent px-0 py-0.5 text-sm font-semibold focus:border-zinc-400 focus:outline-none dark:focus:border-zinc-500 ${color.text}`;
       if (document.activeElement !== nameInputs[index]) {
-        nameInputs[index].value = match.names[index];
+        nameInputs[index].value = displayName(match.names[index], index, locale);
       }
 
       pointButtons[index].className = `flex flex-col items-center justify-center rounded-xl border-2 border-current px-3 py-3 text-sm font-semibold shadow-sm transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-40 ${color.bgSoft} ${color.text}`;
       pointButtons[index].disabled = score.finished;
-      pointButtons[index].setAttribute('aria-label', `Add a point for ${name}`);
+      pointButtons[index].setAttribute('aria-label', copy.addPointFor(name));
       pointNames[index].textContent = name;
 
       pointsCells[index].className = `px-1 py-3 text-3xl font-bold tabular-nums sm:text-4xl ${color.text}`;
@@ -319,7 +326,7 @@ function initRoot(root: HTMLElement): void {
       setsWonCells[index].classList.toggle('hidden', !full);
     }
 
-    statusEl.textContent = scoreStatus(score, names);
+    statusEl.textContent = scoreStatus(score, names, locale);
     statusEl.classList.toggle('hidden', score.finished);
 
     const signature = JSON.stringify(score);
@@ -334,7 +341,7 @@ function initRoot(root: HTMLElement): void {
       const elapsed = formatElapsed(elapsedFor(match.clock, Date.now()));
       resultEl.classList.remove('hidden');
       resultTitle.className = `text-lg font-semibold ${winnerColor.text}`;
-      resultTitle.textContent = `${names[winner]} wins`;
+      resultTitle.textContent = copy.wins(names[winner]);
       resultDetail.textContent = full
         ? `${score.sets.map(([a, b]) => `${a}-${b}`).join(', ')} · ${elapsed}`
         : `${score.points[0]}-${score.points[1]} · ${elapsed}`;
@@ -443,7 +450,7 @@ function initRoot(root: HTMLElement): void {
       });
 
       input.addEventListener('blur', () => {
-        const name = sanitizeName(input.value, DEFAULT_NAMES[index]);
+        const name = sanitizeName(input.value, fallbackNames[index]);
         match.names[index] = name;
         input.value = name;
         persist();
@@ -480,9 +487,9 @@ function initRoot(root: HTMLElement): void {
 
     newButton.addEventListener('click', () => {
       if (resetTimer === null) {
-        newButton.textContent = 'Confirm reset?';
+        newButton.textContent = copy.confirmReset;
         resetTimer = window.setTimeout(() => {
-          newButton.textContent = 'New match';
+          newButton.textContent = copy.newMatch;
           resetTimer = null;
         }, 3000);
         return;
@@ -490,7 +497,7 @@ function initRoot(root: HTMLElement): void {
 
       window.clearTimeout(resetTimer);
       resetTimer = null;
-      newButton.textContent = 'New match';
+      newButton.textContent = copy.newMatch;
       match.log = [];
       match.clock = resetClock();
       persist();
@@ -500,19 +507,20 @@ function initRoot(root: HTMLElement): void {
     copyResultButton.addEventListener('click', async () => {
       const score = scoreNow();
       const names: [string, string] = [
-        displayName(match.names[0], 0),
-        displayName(match.names[1], 1),
+        displayName(match.names[0], 0, locale),
+        displayName(match.names[1], 1, locale),
       ];
       const text = matchSummary(
         score,
         names,
         elapsedFor(match.clock, Date.now()),
+        locale,
       );
       try {
         await navigator.clipboard.writeText(text);
-        await flash(copyResultButton, 'Copied');
+        await flash(copyResultButton, labels.copied);
       } catch {
-        await flash(copyResultButton, 'Copy failed');
+        await flash(copyResultButton, labels.copyFailed);
       }
     });
 
@@ -523,9 +531,9 @@ function initRoot(root: HTMLElement): void {
         });
         const url = `${location.origin}${location.pathname}#m=${seed}`;
         await navigator.clipboard.writeText(url);
-        await flash(copyLinkButton, 'Link copied');
+        await flash(copyLinkButton, labels.linkCopied);
       } catch {
-        await flash(copyLinkButton, 'Copy failed');
+        await flash(copyLinkButton, labels.copyFailed);
       }
     });
 

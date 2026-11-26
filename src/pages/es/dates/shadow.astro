@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import SolarCompassWidget from '../../../components/SolarCompassWidget.astro';
+import { SHADOW_COPY } from '../../../data/pages/shadow';
+
+const canonicalPath = '/es/dates/shadow/';
+---
+
+<ToolPage copy={SHADOW_COPY.es} canonicalPath={canonicalPath} category="dates" locale="es">
+  <SolarCompassWidget locale="es" />
+</ToolPage>

@@ -1,3 +1,5 @@
+import type { Locale } from './i18n';
+
 export type DimensionId =
   | 'length'
   | 'mass'
@@ -190,6 +192,101 @@ export const DIMENSION_DEFAULTS: Record<DimensionId, { from: string; to: string 
   bandwidth: { from: 'mbps', to: 'MBps' },
 };
 
+const UNIT_NAMES_ES: Record<DimensionId, Record<string, string>> = {
+  length: {
+    mm: 'Milímetro',
+    cm: 'Centímetro',
+    m: 'Metro',
+    km: 'Kilómetro',
+    in: 'Pulgada',
+    ft: 'Pie',
+    yd: 'Yarda',
+    mi: 'Milla',
+    nmi: 'Milla náutica',
+  },
+  mass: {
+    mg: 'Miligramo',
+    g: 'Gramo',
+    kg: 'Kilogramo',
+    t: 'Tonelada métrica',
+    oz: 'Onza',
+    lb: 'Libra',
+    st: 'Stone',
+  },
+  temperature: {
+    c: 'Celsius',
+    f: 'Fahrenheit',
+    k: 'Kelvin',
+  },
+  area: {
+    mm2: 'Milímetro cuadrado',
+    cm2: 'Centímetro cuadrado',
+    m2: 'Metro cuadrado',
+    ha: 'Hectárea',
+    km2: 'Kilómetro cuadrado',
+    in2: 'Pulgada cuadrada',
+    ft2: 'Pie cuadrado',
+    yd2: 'Yarda cuadrada',
+    ac: 'Acre',
+    mi2: 'Milla cuadrada',
+  },
+  volume: {
+    ml: 'Mililitro',
+    l: 'Litro',
+    m3: 'Metro cúbico',
+    tsp: 'Cucharadita (EE. UU.)',
+    tbsp: 'Cucharada (EE. UU.)',
+    floz: 'Onza líquida (EE. UU.)',
+    cup: 'Taza (EE. UU.)',
+    pt: 'Pinta (EE. UU.)',
+    qt: 'Cuarto (EE. UU.)',
+    gal: 'Galón (EE. UU.)',
+  },
+  speed: {
+    ms: 'Metro por segundo',
+    kmh: 'Kilómetro por hora',
+    mph: 'Milla por hora',
+    fts: 'Pie por segundo',
+    kn: 'Nudo',
+  },
+  time: {
+    ms: 'Milisegundo',
+    s: 'Segundo',
+    min: 'Minuto',
+    h: 'Hora',
+    d: 'Día',
+    wk: 'Semana',
+  },
+  data: {
+    bit: 'Bit',
+    b: 'Byte',
+    kb: 'Kilobyte',
+    kib: 'Kibibyte',
+    mb: 'Megabyte',
+    mib: 'Mebibyte',
+    gb: 'Gigabyte',
+    gib: 'Gibibyte',
+    tb: 'Terabyte',
+    tib: 'Tebibyte',
+  },
+  bandwidth: {
+    bps: 'Bit por segundo',
+    kbps: 'Kilobit por segundo',
+    mbps: 'Megabit por segundo',
+    gbps: 'Gigabit por segundo',
+    Bps: 'Byte por segundo',
+    kBps: 'Kilobyte por segundo',
+    MBps: 'Megabyte por segundo',
+    GBps: 'Gigabyte por segundo',
+    KiBps: 'Kibibyte por segundo',
+    MiBps: 'Mebibyte por segundo',
+  },
+};
+
+export function unitName(dimension: DimensionId, unit: Unit, locale: Locale): string {
+  return locale === 'es' ? (UNIT_NAMES_ES[dimension][unit.id] ?? unit.name) : unit.name;
+}
+
 export function isDimension(value: string): value is DimensionId {
   return DIMENSIONS.some((dimension) => dimension.id === value);
 }
@@ -239,13 +336,17 @@ export function convertAll(
   }));
 }
 
-export function formatUnitValue(value: number, maxFractionDigits = 6): string {
+export function formatUnitValue(
+  value: number,
+  maxFractionDigits = 6,
+  locale: Locale = 'en',
+): string {
   if (!Number.isFinite(value)) return '–';
   const abs = Math.abs(value);
   if (abs !== 0 && (abs >= 1e15 || abs < 1e-6)) {
     return value.toExponential(4);
   }
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: maxFractionDigits }).format(
-    value,
-  );
+  return new Intl.NumberFormat(locale === 'es' ? 'es-AR' : 'en-US', {
+    maximumFractionDigits: maxFractionDigits,
+  }).format(value);
 }

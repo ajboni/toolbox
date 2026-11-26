@@ -17,6 +17,7 @@ export function buildSearchIndex(locale: Locale = DEFAULT_LOCALE): SearchItem[] 
       category: tool.category,
       categoryName,
       accent: category?.accent ?? 'violet',
+      lang: locale === 'es' && !tool.es ? 'en' : undefined,
     };
   });
 }

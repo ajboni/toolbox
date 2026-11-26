@@ -1,3 +1,5 @@
+import type { Locale } from './i18n';
+
 const MS_PER_DAY = 86_400_000;
 
 export function startOfDay(date: Date): Date {
@@ -62,17 +64,25 @@ export interface YmdDiff {
   days: number;
 }
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? '' : 's'}`;
+function plural(count: number, word: string, pluralWord = `${word}s`): string {
+  return `${count} ${count === 1 ? word : pluralWord}`;
 }
 
-export function formatYmd(diff: YmdDiff): string {
+export function formatYmd(diff: YmdDiff, locale: Locale = 'en'): string {
+  const words =
+    locale === 'es'
+      ? { year: 'año', month: 'mes', day: 'día', and: 'y' }
+      : { year: 'year', month: 'month', day: 'day', and: 'and' };
   const parts: string[] = [];
-  if (diff.years) parts.push(plural(diff.years, 'year'));
-  if (diff.months) parts.push(plural(diff.months, 'month'));
-  if (diff.days || parts.length === 0) parts.push(plural(diff.days, 'day'));
+  if (diff.years) parts.push(plural(diff.years, words.year));
+  if (diff.months) {
+    parts.push(
+      plural(diff.months, words.month, locale === 'es' ? 'meses' : undefined),
+    );
+  }
+  if (diff.days || parts.length === 0) parts.push(plural(diff.days, words.day));
   if (parts.length === 1) return parts[0];
-  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `${parts.slice(0, -1).join(', ')} ${words.and} ${parts[parts.length - 1]}`;
 }
 
 export function diffYmd(from: Date, to: Date): YmdDiff {

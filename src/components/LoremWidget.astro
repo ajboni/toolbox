@@ -1,12 +1,16 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { BASIC_TEXT_WIDGET } from '../data/pages/textBasics';
 import { generateLorem } from '../lib/lorem';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'sky' } = Astro.props;
+const { accent = 'sky', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = BASIC_TEXT_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const initial = generateLorem({
@@ -27,31 +31,31 @@ const labelClass = 'flex flex-col gap-1 text-sm font-medium text-zinc-600 dark:t
 >
   <div class="flex flex-wrap items-end gap-4">
     <label class={labelClass}>
-      <span>Units</span>
+      <span>{copy.units}</span>
       <select data-units-select class={inputClass}>
-        <option value="paragraphs">Paragraphs</option>
-        <option value="sentences">Sentences</option>
-        <option value="words">Words</option>
+        <option value="paragraphs">{copy.paragraphs}</option>
+        <option value="sentences">{copy.sentences}</option>
+        <option value="words">{copy.words}</option>
       </select>
     </label>
     <label class={labelClass}>
-      <span>How many</span>
+      <span>{copy.howMany}</span>
       <input type="number" min="1" max="100" step="1" data-count-input value="3" class={inputClass} />
     </label>
     <label class={labelClass}>
-      <span>Seed</span>
+      <span>{copy.seed}</span>
       <input type="number" step="1" data-seed-input value="12345" class={inputClass} />
     </label>
     <label class="flex items-center gap-2 pb-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
       <input type="checkbox" data-lorem-checkbox checked class="h-4 w-4" />
-      <span>Start with “Lorem ipsum”</span>
+      <span>{copy.startWithLorem}</span>
     </label>
     <button
       type="button"
       data-reseed
       class="mb-0.5 rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      New seed
+      {copy.newSeed}
     </button>
   </div>
 
@@ -65,10 +69,10 @@ const labelClass = 'flex flex-col gap-1 text-sm font-medium text-zinc-600 dark:t
 
   <div class="mt-6 flex flex-wrap justify-center gap-3">
     <button type="button" data-copy="[data-output]" class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500">
-      Copy text
+      {copy.copyText}
     </button>
     <button type="button" data-share class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500">
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

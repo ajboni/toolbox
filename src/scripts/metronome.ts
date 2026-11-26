@@ -1,3 +1,5 @@
+import { METRONOME_WIDGET } from '../data/pages/metronome';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import {
   clampBpm,
   DEFAULT_BPM,
@@ -16,6 +18,10 @@ import {
 } from '../lib/metronome';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { wireShare } from './ui';
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = METRONOME_WIDGET[locale];
 
 const schema = {
   bpm: 'number',
@@ -177,7 +183,7 @@ function initRoot(root: HTMLElement): void {
       beatLabel.textContent =
         playing && activeBeat >= 0
           ? `${activeBeat + 1} / ${signature.numerator}`
-          : 'Ready';
+          : copy.ready;
     }
     if (
       beatContainer &&
@@ -188,7 +194,7 @@ function initRoot(root: HTMLElement): void {
   };
 
   const paintToggle = (): void => {
-    toggleButton.textContent = playing ? 'Stop' : 'Start';
+    toggleButton.textContent = playing ? copy.stop : copy.start;
     toggleButton.setAttribute('aria-pressed', playing ? 'true' : 'false');
     toggleButton.className = playing ? stopButtonClass : startButtonClass;
   };
@@ -230,7 +236,7 @@ function initRoot(root: HTMLElement): void {
   const setBpm = (value: number): void => {
     bpm = clampBpm(value);
     taps = [];
-    if (tapHint) tapHint.textContent = 'Tap four times to set the tempo.';
+    if (tapHint) tapHint.textContent = copy.tapHint;
     paintBpm();
     saveState();
   };
@@ -337,7 +343,7 @@ function initRoot(root: HTMLElement): void {
     });
     voices.clear();
     setActiveBeat(-1);
-    if (beatLabel) beatLabel.textContent = 'Ready';
+    if (beatLabel) beatLabel.textContent = copy.ready;
     paintToggle();
   };
 
@@ -356,7 +362,7 @@ function initRoot(root: HTMLElement): void {
 
     const next = tapTempo(taps);
     if (next === null) {
-      if (tapHint) tapHint.textContent = 'Keep tapping.';
+      if (tapHint) tapHint.textContent = copy.tapHint;
       return;
     }
     bpm = next;
@@ -439,7 +445,7 @@ function initRoot(root: HTMLElement): void {
 
   if (!AudioCtor) {
     toggleButton.disabled = true;
-    toggleButton.textContent = 'Audio unavailable';
+    toggleButton.textContent = copy.audioUnavailable;
   }
 
   applyUrl();

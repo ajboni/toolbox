@@ -98,14 +98,14 @@ const focusLabel = focusTool ? toolText(focusTool, locale).title : title.split('
     </a>
 
     <div class="lg:flex" data-app-shell>
-      <Header focusable={focusable} locale={locale} />
+      <Header focusable={focusable} locale={locale} alternates={alternates} />
       <div
         data-sidebar-overlay
         hidden
         class="fixed inset-0 z-30 bg-zinc-950/50 lg:hidden"
       >
       </div>
-      <Sidebar locale={locale} />
+      <Sidebar locale={locale} alternates={alternates} />
       <div class="flex min-w-0 flex-1 flex-col" data-main-column>
         {
           focusable && (

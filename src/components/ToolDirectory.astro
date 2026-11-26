@@ -1,19 +1,28 @@
 ---
 import { CATEGORIES, accentClasses } from '../data/site';
-import { TOOLS, toolsInCategory } from '../data/tools';
+import { TOOLS, toolPath, toolText, toolsInCategory } from '../data/tools';
+import { searchPath, ui, type Locale } from '../lib/i18n';
+import ToolLangBadge from './ToolLangBadge.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui(locale);
 ---
 
 <section class="mt-12">
   <div class="flex items-baseline justify-between gap-4">
     <h2 class="text-lg font-semibold tracking-tight">
-      All tools
+      {copy.allTools}
       <span class="font-normal text-zinc-400 dark:text-zinc-500">· {TOOLS.length}</span>
     </h2>
     <a
-      href="/search/"
+      href={searchPath(locale)}
       class="text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
     >
-      Search and filter
+      {copy.searchAndFilter}
     </a>
   </div>
   <div class="mt-4 space-y-4">
@@ -21,29 +30,41 @@ import { TOOLS, toolsInCategory } from '../data/tools';
       CATEGORIES.map((category) => {
         const tools = toolsInCategory(category.slug);
         const accent = accentClasses(category.accent);
+        const translated = locale === 'es' && Boolean(category.es);
+        const categoryName = translated ? category.es!.name : category.name;
+        const categoryHref = translated ? `/es/${category.slug}/` : `/${category.slug}/`;
+        const categoryLang = locale === 'es' && !category.es ? 'en' : undefined;
         return (
           <div class="flex flex-col gap-2 sm:flex-row sm:gap-4">
             <a
-              href={`/${category.slug}/`}
+              href={categoryHref}
+              lang={categoryLang}
+              hreflang={categoryLang}
               class="flex shrink-0 items-center gap-2 text-sm font-medium sm:w-44 sm:pt-1"
             >
               <span class:list={['h-2 w-2 rounded-full', accent.bg]} aria-hidden="true" />
-              {category.name}
+              {categoryName}
               <span class="text-xs font-normal text-zinc-400 dark:text-zinc-500">
                 {tools.length}
               </span>
             </a>
             <ul class="flex flex-wrap gap-2">
-              {tools.map((tool) => (
-                <li>
-                  <a
-                    href={tool.path}
-                    class="inline-block rounded-full border border-zinc-200 px-3 py-1 text-xs text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
-                  >
-                    {tool.title}
-                  </a>
-                </li>
-              ))}
+              {tools.map((tool) => {
+                const linkLang = locale === 'es' && !tool.es ? 'en' : undefined;
+                return (
+                  <li>
+                    <a
+                      href={toolPath(tool, locale)}
+                      lang={linkLang}
+                      hreflang={linkLang}
+                      class="inline-block rounded-full border border-zinc-200 px-3 py-1 text-xs text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+                    >
+                      {toolText(tool, locale).title}
+                      <ToolLangBadge lang={linkLang} class="ml-1" />
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         );

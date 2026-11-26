@@ -1,12 +1,16 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { TIP_WIDGET } from '../data/pages/tip';
 import { formatMoney, splitTip } from '../lib/tip';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'emerald' } = Astro.props;
+const { accent = 'emerald', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = TIP_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const defaults = { bill: 100, tip: 15, people: 2 };
@@ -24,15 +28,15 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
 >
   <div class="mx-auto grid max-w-lg gap-4 sm:grid-cols-3">
     <label class={labelClass}>
-      <span class={labelText}>Bill</span>
+      <span class={labelText}>{copy.bill}</span>
       <input type="number" step="any" data-bill-input value={defaults.bill} class={inputClass} />
     </label>
     <label class={labelClass}>
-      <span class={labelText}>Tip (%)</span>
+      <span class={labelText}>{copy.tip}</span>
       <input type="number" step="any" data-tip-input value={defaults.tip} class={inputClass} />
     </label>
     <label class={labelClass}>
-      <span class={labelText}>People</span>
+      <span class={labelText}>{copy.people}</span>
       <input type="number" step="1" min="1" data-people-input value={defaults.people} class={inputClass} />
     </label>
   </div>
@@ -43,20 +47,20 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
         data-result-value
         class:list={['text-5xl font-bold tabular-nums tracking-tight sm:text-6xl', accentColor]}
       >
-        {formatMoney(initial.perPerson)}
+        {formatMoney(initial.perPerson, locale)}
       </span>
       <span data-result-unit class="text-xl font-medium text-zinc-600 dark:text-zinc-400">
-        each
+        {copy.each}
       </span>
     </p>
     <p
       data-result-detail
       class="mx-auto mt-4 max-w-md text-sm text-zinc-600 dark:text-zinc-400"
     >
-      {`Tip ${formatMoney(initial.tipAmount)} • Total ${formatMoney(initial.total)}`}
+      {`${copy.tipLabel} ${formatMoney(initial.tipAmount, locale)} • ${copy.totalLabel} ${formatMoney(initial.total, locale)}`}
     </p>
     <p data-result-extra class="mx-auto mt-2 max-w-md text-xs text-zinc-500 dark:text-zinc-500">
-      {`Tip per person ${formatMoney(initial.tipPerPerson)}`}
+      {`${copy.tipPerPerson} ${formatMoney(initial.tipPerPerson, locale)}`}
     </p>
   </div>
 
@@ -66,7 +70,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

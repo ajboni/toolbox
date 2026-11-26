@@ -1,5 +1,7 @@
 ---
 import { accentClasses, type AccentName, DEFAULT_ACCENT } from '../data/site';
+import type { Locale } from '../lib/i18n';
+import ToolLangBadge from './ToolLangBadge.astro';
 
 interface Props {
   title: string;
@@ -8,6 +10,7 @@ interface Props {
   accent?: AccentName;
   isNew?: boolean;
   newLabel?: string;
+  linkLang?: Locale;
 }
 
 const {
@@ -17,12 +20,15 @@ const {
   accent = DEFAULT_ACCENT,
   isNew = false,
   newLabel = 'New',
+  linkLang,
 } = Astro.props;
 const colors = accentClasses(accent);
 ---
 
 <a
   href={href}
+  lang={linkLang}
+  hreflang={linkLang}
   class:list={[
     'block rounded-xl border border-zinc-200 p-5 transition hover:shadow-sm dark:border-zinc-800',
     colors.borderHover,
@@ -32,6 +38,7 @@ const colors = accentClasses(accent);
     <span class:list={['h-2 w-2 rounded-full', colors.bg]} aria-hidden="true"
     ></span>
     {title}
+    <ToolLangBadge lang={linkLang} />
     {
       isNew && (
         <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">

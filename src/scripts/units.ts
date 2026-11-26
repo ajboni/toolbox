@@ -6,6 +6,8 @@ import {
   isDimension,
   type DimensionId,
 } from '../lib/units';
+import { UNITS_WIDGET } from '../data/converters';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { wireShare } from './ui';
 
@@ -16,6 +18,10 @@ interface UnitOption {
 }
 
 const schema = { from: 'string', to: 'string', v: 'number' } as const;
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = UNITS_WIDGET[locale];
 
 function initRoot(root: HTMLElement): void {
   const dimension = root.dataset.dimension;
@@ -43,6 +49,8 @@ function initRoot(root: HTMLElement): void {
   const hasUnit = (id: string): boolean => units.some((unit) => unit.id === id);
   const symbolFor = (id: string): string =>
     units.find((unit) => unit.id === id)?.symbol ?? id;
+  const nameFor = (id: string): string =>
+    units.find((unit) => unit.id === id)?.name ?? id;
 
   const paintTable = (value: number, from: string): void => {
     if (!tableEl) return;
@@ -56,10 +64,10 @@ function initRoot(root: HTMLElement): void {
       const nameCell = document.createElement('th');
       nameCell.scope = 'row';
       nameCell.className = 'text-left font-normal text-zinc-500 dark:text-zinc-400';
-      nameCell.textContent = `${conversion.unit.name} (${conversion.unit.symbol})`;
+      nameCell.textContent = `${nameFor(conversion.unit.id)} (${conversion.unit.symbol})`;
       const valueCell = document.createElement('td');
       valueCell.className = 'tabular-nums text-zinc-900 dark:text-zinc-100';
-      valueCell.textContent = formatUnitValue(conversion.value);
+      valueCell.textContent = formatUnitValue(conversion.value, 6, locale);
       row.append(nameCell, valueCell);
       tableEl.append(row);
     }
@@ -82,14 +90,14 @@ function initRoot(root: HTMLElement): void {
     if (value == null || !Number.isFinite(value)) {
       valueEl.textContent = '–';
       if (unitEl) unitEl.textContent = '';
-      if (detailEl) detailEl.textContent = 'Enter an amount to convert.';
+      if (detailEl) detailEl.textContent = copy.enterAmount;
       if (tableEl) tableEl.replaceChildren();
     } else {
       const result = convert(dim, value, from, to);
-      valueEl.textContent = result == null ? '–' : formatUnitValue(result);
+      valueEl.textContent = result == null ? '–' : formatUnitValue(result, 6, locale);
       if (unitEl) unitEl.textContent = symbolFor(to);
       if (detailEl) {
-        detailEl.textContent = `${formatUnitValue(value)} ${symbolFor(from)} equals ${result == null ? '–' : formatUnitValue(result)} ${symbolFor(to)}.`;
+        detailEl.textContent = `${formatUnitValue(value, 6, locale)} ${symbolFor(from)} ${copy.equals} ${result == null ? '–' : formatUnitValue(result, 6, locale)} ${symbolFor(to)}.`;
       }
       paintTable(value, from);
     }

@@ -1,0 +1,22 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ConverterPage from '../../../components/ConverterPage.astro';
+import {
+  CONVERTER_PAGES,
+  type ConverterPage as ConverterPageData,
+} from '../../../data/converters';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  CONVERTER_PAGES.filter((page) => page.es).map((page) => ({
+    params: { dimension: page.slug },
+    props: { page },
+  }));
+
+interface Props {
+  page: ConverterPageData;
+}
+
+const { page } = Astro.props;
+---
+
+<ConverterPage page={page} locale="es" />

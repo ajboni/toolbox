@@ -1,3 +1,5 @@
+import type { Locale } from './i18n';
+
 export type ApplyOp = 'add' | 'subtract';
 
 export function percentOf(percent: number, value: number): number {
@@ -23,12 +25,20 @@ export function applyPercent(
   return value * factor;
 }
 
-export function formatNumber(value: number, maxFractionDigits = 6): string {
-  return new Intl.NumberFormat('en-US', {
+export function formatNumber(
+  value: number,
+  maxFractionDigits = 6,
+  locale: Locale = 'en',
+): string {
+  return new Intl.NumberFormat(locale === 'es' ? 'es-AR' : 'en-US', {
     maximumFractionDigits: maxFractionDigits,
   }).format(value);
 }
 
-export function formatPercent(value: number, maxFractionDigits = 6): string {
-  return `${formatNumber(value, maxFractionDigits)}%`;
+export function formatPercent(
+  value: number,
+  maxFractionDigits = 6,
+  locale: Locale = 'en',
+): string {
+  return `${formatNumber(value, maxFractionDigits, locale)}%`;
 }

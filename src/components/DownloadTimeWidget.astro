@@ -1,13 +1,17 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { DOWNLOAD_TIME_WIDGET } from '../data/pages/downloadTime';
 import { SPEED_PRESETS, formatDuration, transferSeconds } from '../lib/downloadTime';
-import { unitsFor } from '../lib/units';
+import { unitName, unitsFor } from '../lib/units';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'teal' } = Astro.props;
+const { accent = 'teal', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = DOWNLOAD_TIME_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const sizeUnits = unitsFor('data');
@@ -20,20 +24,20 @@ const defaultRateUnit = 'MBps';
 
 const sizeOptions = sizeUnits.map((unit) => ({
   id: unit.id,
-  name: unit.name,
+  name: unitName('data', unit, locale),
   symbol: unit.symbol,
 }));
 const rateOptions = rateUnits.map((unit) => ({
   id: unit.id,
-  name: unit.name,
+  name: unitName('bandwidth', unit, locale),
   symbol: unit.symbol,
 }));
 
 const initialSeconds = transferSeconds(defaultSize, defaultSizeUnit, defaultRate, defaultRateUnit);
-const initialDuration = initialSeconds == null ? '–' : formatDuration(initialSeconds);
+const initialDuration = initialSeconds == null ? '–' : formatDuration(initialSeconds, locale);
 const sizeSymbol = sizeUnits.find((unit) => unit.id === defaultSizeUnit)?.symbol ?? '';
 const rateSymbol = rateUnits.find((unit) => unit.id === defaultRateUnit)?.symbol ?? '';
-const initialDetail = `${defaultSize} ${sizeSymbol} at ${defaultRate} ${rateSymbol}`;
+const initialDetail = `${defaultSize} ${sizeSymbol} ${copy.at} ${defaultRate} ${rateSymbol}`;
 
 const presetRows = SPEED_PRESETS.map((preset) => ({
   label: preset.label,
@@ -56,7 +60,7 @@ const rowClass =
 >
   <div class="mx-auto grid max-w-lg gap-4 sm:grid-cols-2">
     <label class={labelClass}>
-      <span class={labelText}>File size</span>
+      <span class={labelText}>{copy.fileSize}</span>
       <input
         type="number"
         step="any"
@@ -67,7 +71,7 @@ const rowClass =
       />
     </label>
     <label class={labelClass}>
-      <span class={labelText}>Size unit</span>
+      <span class={labelText}>{copy.sizeUnit}</span>
       <select data-size-unit class={inputClass}>
         {
           sizeOptions.map((unit) => (
@@ -79,7 +83,7 @@ const rowClass =
       </select>
     </label>
     <label class={labelClass}>
-      <span class={labelText}>Download speed</span>
+      <span class={labelText}>{copy.downloadSpeed}</span>
       <input
         type="number"
         step="any"
@@ -90,7 +94,7 @@ const rowClass =
       />
     </label>
     <label class={labelClass}>
-      <span class={labelText}>Speed unit</span>
+      <span class={labelText}>{copy.speedUnit}</span>
       <select data-rate-unit class={inputClass}>
         {
           rateOptions.map((unit) => (
@@ -123,11 +127,11 @@ const rowClass =
 
   <div class="mx-auto mt-10 max-w-lg overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
     <table class="w-full text-sm">
-      <caption class="sr-only">Download time at common speeds</caption>
+      <caption class="sr-only">{copy.caption}</caption>
       <thead>
         <tr class="flex items-center justify-between gap-4 bg-zinc-50 px-4 py-2 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:bg-zinc-900/60 dark:text-zinc-400">
-          <th scope="col" class="text-left">Speed</th>
-          <th scope="col" class="text-right">Time</th>
+          <th scope="col" class="text-left">{copy.speed}</th>
+          <th scope="col" class="text-right">{copy.time}</th>
         </tr>
       </thead>
       <tbody data-table class="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -138,7 +142,7 @@ const rowClass =
                 {row.label}
               </th>
               <td class="tabular-nums text-zinc-900 dark:text-zinc-100">
-                {row.seconds == null ? '–' : formatDuration(row.seconds)}
+                {row.seconds == null ? '–' : formatDuration(row.seconds, locale)}
               </td>
             </tr>
           ))
@@ -153,7 +157,7 @@ const rowClass =
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

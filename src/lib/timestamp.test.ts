@@ -43,4 +43,9 @@ describe('formatRelative', () => {
     expect(formatRelative(now - 2 * 86_400_000, now)).toBe('2 days ago');
     expect(formatRelative(now + 2 * 86_400_000, now)).toBe('in 2 days');
   });
+
+  it('formats relative time in Spanish', () => {
+    const now = 1_700_000_000_000;
+    expect(formatRelative(now - 3 * 86_400_000, now, 'es')).toBe('hace 3 días');
+  });
 });

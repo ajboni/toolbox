@@ -6,6 +6,15 @@ import {
   findPreset,
   renderTemplate,
 } from '../lib/textTemplate';
+import { TEXT_TEMPLATE_WIDGET } from '../data/pages/textTemplate';
+import { localeFromPath, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = TEXT_TEMPLATE_WIDGET[locale];
 
 const preset = findPreset(DEFAULT_PRESET_ID);
 const initial = renderTemplate(preset.sample, preset.pattern, preset.options);
@@ -26,6 +35,8 @@ const outputClass =
   'min-h-56 flex-1 overflow-auto whitespace-pre rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm leading-6 text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
 const buttonClass =
   'rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500';
+const compactButtonClass =
+  'rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500';
 ---
 
 <div
@@ -34,38 +45,38 @@ const buttonClass =
 >
   <div class="flex flex-wrap items-end gap-4">
     <label class={fieldClass}>
-      <span>Preset</span>
+      <span>{copy.preset}</span>
       <select data-preset-select class={selectClass}>
         {
           TEMPLATE_PRESETS.map((item) => (
             <option value={item.id} selected={item.id === preset.id}>
-              {item.label}
+              {copy.presets[item.id] ?? item.label}
             </option>
           ))
         }
-        <option value="custom">Custom template</option>
+        <option value="custom">{copy.customTemplate}</option>
       </select>
     </label>
 
-    <button type="button" data-example class={buttonClass}>Load example rows</button>
+    <button type="button" data-example class={buttonClass}>{copy.loadExample}</button>
 
     <label class={fieldClass}>
-      <span>Separator</span>
+      <span>{copy.separator}</span>
       <select data-delimiter-select class={selectClass}>
-        <option value="auto">Auto-detect</option>
-        <option value="none">Single column</option>
-        <option value="tab">Tab</option>
-        <option value="comma">Comma</option>
-        <option value="semicolon">Semicolon</option>
-        <option value="pipe">Pipe</option>
-        <option value="spaces">2+ spaces</option>
-        <option value="custom">Custom regex</option>
+        <option value="auto">{copy.autoDetect}</option>
+        <option value="none">{copy.singleColumn}</option>
+        <option value="tab">{copy.tab}</option>
+        <option value="comma">{copy.comma}</option>
+        <option value="semicolon">{copy.semicolon}</option>
+        <option value="pipe">{copy.pipe}</option>
+        <option value="spaces">{copy.spaces}</option>
+        <option value="custom">{copy.customRegex}</option>
       </select>
     </label>
 
     <div data-custom-delimiter-field hidden>
       <label class={fieldClass}>
-        <span>Custom regex</span>
+        <span>{copy.customRegex}</span>
         <input
           data-custom-delimiter
           type="text"
@@ -81,68 +92,68 @@ const buttonClass =
   <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
     <label class={optionLabel}>
       <input type="checkbox" data-header class="h-4 w-4" />
-      <span>First row is a header</span>
+      <span>{copy.header}</span>
     </label>
     <label class={optionLabel}>
       <input type="checkbox" data-trim checked class="h-4 w-4" />
-      <span>Trim cells</span>
+      <span>{copy.trim}</span>
     </label>
     <label class={optionLabel}>
       <input type="checkbox" data-skip-blank checked class="h-4 w-4" />
-      <span>Skip blank lines</span>
+      <span>{copy.skipBlank}</span>
     </label>
     <label class={optionLabel}>
       <input type="checkbox" data-dedupe class="h-4 w-4" />
-      <span>Remove duplicates</span>
+      <span>{copy.dedupe}</span>
     </label>
 
     <label class={optionLabel}>
-      <span>Sort</span>
+      <span>{copy.sort}</span>
       <select data-sort-select class={selectClass}>
-        <option value="none">As pasted</option>
-        <option value="asc">A to Z</option>
-        <option value="desc">Z to A</option>
+        <option value="none">{copy.asPasted}</option>
+        <option value="asc">{copy.asc}</option>
+        <option value="desc">{copy.desc}</option>
       </select>
     </label>
 
     <label class={optionLabel}>
-      <span>Filter</span>
+      <span>{copy.filter}</span>
       <select data-filter-mode class={selectClass}>
-        <option value="none">Off</option>
-        <option value="contains">Contains</option>
-        <option value="regex">Regex</option>
+        <option value="none">{copy.off}</option>
+        <option value="contains">{copy.contains}</option>
+        <option value="regex">{copy.regex}</option>
       </select>
     </label>
 
     <div data-filter-field hidden>
       <label class={fieldClass}>
-        <span class="sr-only">Filter text</span>
+        <span class="sr-only">{copy.filterText}</span>
         <input
           data-filter-input
           type="text"
           spellcheck="false"
           autocomplete="off"
-          placeholder="Filter text"
+          placeholder={copy.filterText}
           class={`${inputClass} w-40`}
         />
       </label>
     </div>
 
     <label class={optionLabel}>
-      <span>Max rows</span>
+      <span>{copy.maxRows}</span>
       <input
         data-limit
         type="number"
         min="0"
         step="1"
         inputmode="numeric"
-        placeholder="All"
+        placeholder={copy.all}
         class={`${inputClass} w-20`}
       />
     </label>
 
     <label class={optionLabel}>
-      <span>Row suffix</span>
+      <span>{copy.rowSuffix}</span>
       <input
         data-suffix
         type="text"
@@ -156,7 +167,7 @@ const buttonClass =
 
   <div data-template-layout class="mt-4 grid gap-4 lg:grid-cols-2">
     <label class="flex min-w-0 flex-col gap-1">
-      <span class={labelText}>Rows</span>
+      <span class={labelText}>{copy.rows}</span>
       <textarea
         data-template-input
         rows="14"
@@ -169,7 +180,7 @@ const buttonClass =
 
     <div class="flex min-w-0 flex-col gap-1">
       <label class="flex flex-col gap-1">
-        <span class={labelText}>Template</span>
+        <span class={labelText}>{copy.template}</span>
         <textarea
           data-template-pattern
           rows="4"
@@ -180,18 +191,30 @@ const buttonClass =
         >
       </label>
 
-      <div class="flex items-center justify-between gap-2">
-        <span class={labelText}>Output</span>
-        <span
-          data-status
-          class="text-right text-xs text-zinc-500 dark:text-zinc-500"
-          aria-live="polite"
-        >
-          {describeTemplate(initial)}
-        </span>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class={labelText}>{copy.output}</span>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <span
+            data-status
+            class="text-right text-xs text-zinc-500 dark:text-zinc-500"
+            aria-live="polite"
+          >
+            {describeTemplate(initial, locale)}
+          </span>
+          <button
+            type="button"
+            data-copy="[data-template-output]"
+            class={compactButtonClass}
+          >
+            {copy.copyOutput}
+          </button>
+          <button type="button" data-download class={compactButtonClass}>
+            {copy.downloadTxt}
+          </button>
+        </div>
       </div>
 
-      <pre data-template-output aria-label="Template output" tabindex="0" class={outputClass}
+      <pre data-template-output aria-label={copy.output} tabindex="0" class={outputClass}
         >{initial.output}</pre
       >
     </div>
@@ -208,9 +231,9 @@ const buttonClass =
     </p>
     <div class="flex flex-wrap gap-3">
       <button type="button" data-copy="[data-template-output]" class={buttonClass}>
-        Copy output
+        {copy.copyOutput}
       </button>
-      <button type="button" data-download class={buttonClass}>Download .txt</button>
+      <button type="button" data-download class={buttonClass}>{copy.downloadTxt}</button>
     </div>
   </div>
 </div>

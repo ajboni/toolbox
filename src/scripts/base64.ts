@@ -6,6 +6,8 @@ import {
   wrapBase64,
 } from '../lib/base64';
 import { formatBytes, safeFilename, sniffFileType, type FileType } from '../lib/fileType';
+import { BASE64_WIDGET } from '../data/pages/base64';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { downloadBlob } from './download';
 import { wireCopy, wireShare } from './ui';
@@ -15,6 +17,10 @@ const defaults = { dir: 'encode', urlSafe: 0 };
 const STATUS_BASE = 'mt-2 text-xs text-zinc-500 dark:text-zinc-500';
 const STATUS_ERROR = 'mt-2 text-xs text-rose-600 dark:text-rose-400';
 const LARGE_FILE = 10 * 1024 * 1024;
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = BASE64_WIDGET[locale];
 
 function initRoot(root: HTMLElement): void {
   const textInput = root.querySelector<HTMLTextAreaElement>('[data-text-input]');
@@ -62,8 +68,8 @@ function initRoot(root: HTMLElement): void {
     setVisible(wrapField, !decoding);
     setVisible(downloadRow, decoding);
     setVisible(textField, decoding || fileBytes === null);
-    if (inputLabel) inputLabel.textContent = decoding ? 'Base64 input' : 'Text to encode';
-    if (outputLabel) outputLabel.textContent = decoding ? 'Decoded output' : 'Base64 output';
+    if (inputLabel) inputLabel.textContent = decoding ? copy.base64Input : copy.textToEncode;
+    if (outputLabel) outputLabel.textContent = decoding ? copy.decodedOutput : copy.base64Output;
     wrapSelect.disabled = urlSafe;
     downloadData = null;
     if (downloadButton) downloadButton.disabled = true;
@@ -80,11 +86,11 @@ function initRoot(root: HTMLElement): void {
       const bytes = decodeBase64ToBytes(raw);
       if (!bytes) {
         output.value = '';
-        setStatus('That is not valid Base64.', true);
+        setStatus(copy.invalid, true);
         return;
       }
 
-      const type = sniffFileType(bytes);
+      const type = sniffFileType(bytes, locale);
       const text = decodeUtf8(bytes);
       output.value = text ?? '';
       downloadData = { bytes, type };
@@ -92,8 +98,8 @@ function initRoot(root: HTMLElement): void {
       if (filenameInput && !filenameDirty) filenameInput.value = `decoded.${type.extension}`;
       if (copyButton) copyButton.disabled = text == null;
 
-      const warning = bytes.length > LARGE_FILE ? ' · large file, this may take a moment' : '';
-      const preview = text == null ? ' · download to open' : '';
+      const warning = bytes.length > LARGE_FILE ? ` · ${copy.largeFile}` : '';
+      const preview = text == null ? ` · ${copy.downloadToOpen}` : '';
       setStatus(`${type.label} · ${formatBytes(bytes.length)}${preview}${warning}`);
       return;
     }
@@ -139,7 +145,7 @@ function initRoot(root: HTMLElement): void {
     const bytes = new Uint8Array(await file.arrayBuffer());
     fileBytes = bytes;
     if (fileInfo) {
-      const warning = bytes.length > LARGE_FILE ? ' · large file, this may take a moment' : '';
+      const warning = bytes.length > LARGE_FILE ? ` · ${copy.largeFile}` : '';
       fileInfo.textContent = `${file.name} · ${formatBytes(bytes.length)}${warning}`;
       fileInfo.hidden = false;
     }
@@ -184,7 +190,7 @@ function initRoot(root: HTMLElement): void {
   downloadButton?.addEventListener('click', () => {
     if (!downloadData) return;
     const { bytes, type } = downloadData;
-    const name = safeFilename(filenameInput?.value ?? 'decoded', type.extension);
+    const name = safeFilename(filenameInput?.value ?? 'decoded', type.extension, locale);
     const buffer = bytes.buffer.slice(
       bytes.byteOffset,
       bytes.byteOffset + bytes.byteLength,

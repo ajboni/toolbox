@@ -1,5 +1,5 @@
 ---
-import { localeFromPath, ui, type Locale } from '../lib/i18n';
+import { localeFromPath, searchPath, ui, type Locale } from '../lib/i18n';
 
 interface Props {
   locale?: Locale;
@@ -72,7 +72,7 @@ const copy = ui(locale);
         <span class="hidden sm:inline">{copy.navigateHint}</span>
         <a
           data-search-all
-          href="/search/"
+          href={searchPath(locale)}
           class="font-medium text-zinc-700 hover:underline dark:text-zinc-300"
         >
           {copy.allResults}

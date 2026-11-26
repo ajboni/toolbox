@@ -1,19 +1,26 @@
 ---
 import BrandLogo from './BrandLogo.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
 import { CATEGORIES, SITE, accentClasses } from '../data/site';
 import { toolPath, toolText, toolsInCategory } from '../data/tools';
-import { localeFromPath, ui, type Locale } from '../lib/i18n';
+import { localeFromPath, searchPath, ui, type Locale } from '../lib/i18n';
+import ToolLangBadge from './ToolLangBadge.astro';
 
 interface Props {
   locale?: Locale;
+  alternates?: Partial<Record<Locale, string>>;
 }
 
-const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const {
+  locale = localeFromPath(Astro.url.pathname),
+  alternates = {},
+} = Astro.props;
 const copy = ui(locale);
 const pathname = Astro.url.pathname;
 const homeHref = locale === 'es' ? '/es/' : '/';
 const isHome = pathname === '/' || pathname === '/es/';
-const isSearch = pathname === '/search/';
+const searchHref = searchPath(locale);
+const isSearch = pathname === searchHref;
 const isActive = (path: string) =>
   pathname === path || (path !== '/' && pathname.startsWith(path));
 ---
@@ -23,23 +30,26 @@ const isActive = (path: string) =>
   data-sidebar
   class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col overflow-y-auto border-r border-zinc-200 bg-white px-4 py-5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 dark:border-zinc-800 dark:bg-zinc-950"
 >
-  <a
-    href={homeHref}
-    aria-current={isHome ? 'page' : undefined}
-    class:list={[
-      'mb-5 flex items-center gap-2.5 rounded-lg px-2 py-1 text-lg font-semibold tracking-tight',
-      isHome
-        ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100'
-        : 'text-zinc-900 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-900',
-    ]}
-  >
-    <BrandLogo />
-    {SITE.name}
-  </a>
+  <div class="mb-5 flex items-center justify-between gap-2 px-1">
+    <a
+      href={homeHref}
+      aria-current={isHome ? 'page' : undefined}
+      class:list={[
+        'flex items-center gap-2.5 rounded-lg px-1 py-1 text-lg font-semibold tracking-tight',
+        isHome
+          ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100'
+          : 'text-zinc-900 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-900',
+      ]}
+    >
+      <BrandLogo />
+      {SITE.name}
+    </a>
+    <LanguageSwitch locale={locale} alternates={alternates} />
+  </div>
 
   <nav aria-label={copy.toolsNav} class="flex flex-col gap-1 text-sm">
     <a
-      href="/search/"
+      href={searchHref}
       data-search-open
       aria-keyshortcuts="Control+K Meta+K"
       aria-current={isSearch ? 'page' : undefined}
@@ -111,10 +121,14 @@ const isActive = (path: string) =>
               {tools.map((tool) => {
                 const href = toolPath(tool, locale);
                 const toolActive = isActive(href);
+                const linkLang = locale === 'es' && !tool.es ? 'en' : undefined;
+                const label = toolText(tool, locale).title;
                 return (
                   <li>
                     <a
                       href={href}
+                      lang={linkLang}
+                      hreflang={linkLang}
                       aria-current={toolActive ? 'page' : undefined}
                       class:list={[
                         'block rounded-lg px-3 py-1.5',
@@ -123,7 +137,8 @@ const isActive = (path: string) =>
                           : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100',
                       ]}
                     >
-                      {toolText(tool, locale).title}
+                      {label}
+                      <ToolLangBadge lang={linkLang} class="ml-1.5" />
                     </a>
                   </li>
                 );

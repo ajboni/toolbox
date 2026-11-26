@@ -1,3 +1,5 @@
+import type { Locale } from './i18n';
+
 const MS_THRESHOLD = 100_000_000_000;
 
 export function epochToMillis(raw: string): number | null {
@@ -28,8 +30,14 @@ const DIVISIONS: Array<{ amount: number; unit: Intl.RelativeTimeFormatUnit }> = 
   { amount: Number.POSITIVE_INFINITY, unit: 'year' },
 ];
 
-export function formatRelative(millis: number, now: number = Date.now()): string {
-  const formatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+export function formatRelative(
+  millis: number,
+  now: number = Date.now(),
+  locale: Locale = 'en',
+): string {
+  const formatter = new Intl.RelativeTimeFormat(locale === 'es' ? 'es-AR' : 'en', {
+    numeric: 'auto',
+  });
   let duration = (millis - now) / 1000;
   for (const division of DIVISIONS) {
     if (Math.abs(duration) < division.amount) {

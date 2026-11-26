@@ -11,12 +11,18 @@ import {
   type CircleRing,
 } from '../lib/music/circle';
 
+import { CIRCLE_COPY } from '../data/pages/circleOfFifths';
+import { localeFromPath, type Locale } from '../lib/i18n';
+
 interface Props {
   keyName?: string;
+  locale?: Locale;
 }
 
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = CIRCLE_COPY[locale];
 const initialKey = circleForKey(Astro.props.keyName ?? 'C')?.major ?? 'C';
-const initial = renderScaleChords({ root: initialKey, scale: 'major', sev: '0' });
+const initial = renderScaleChords({ root: initialKey, scale: 'major', sev: '0' }, locale);
 const initialEntry = circleForKey(initialKey)!;
 
 const CX = 200;
@@ -85,7 +91,7 @@ const sigLabel = 'pointer-events-none select-none fill-zinc-400 text-[10px] dark
   <svg
     viewBox="0 0 400 400"
     role="group"
-    aria-label="Circle of fifths chord wheel"
+    aria-label={copy.wheelAria}
     class="mx-auto w-full max-w-md"
   >
     <g data-wheel style={`transform:rotate(${initialRotation}deg)`}>
@@ -104,7 +110,7 @@ const sigLabel = 'pointer-events-none select-none fill-zinc-400 text-[10px] dark
               data-circle-key={entry.major}
               role="button"
               tabindex="0"
-              aria-label={`${entry.major} major, ${entry.minor} minor, ${chordAt('dim', entry.index)?.symbol} diminished`}
+              aria-label={copy.chordAria(entry.major, entry.minor, chordAt('dim', entry.index)?.symbol ?? '')}
             >
               <g
                 class="group"
@@ -214,7 +220,7 @@ const sigLabel = 'pointer-events-none select-none fill-zinc-400 text-[10px] dark
         class="fill-zinc-500 text-[11px] font-medium dark:fill-zinc-400"
         data-circle-minor
       >
-        {initialEntry.minor} minor
+        {initialEntry.minor} {copy.minor}
       </text>
       <text
         x={CX}
@@ -224,13 +230,13 @@ const sigLabel = 'pointer-events-none select-none fill-zinc-400 text-[10px] dark
         class="fill-zinc-400 text-[10px] dark:fill-zinc-500"
         data-circle-signature
       >
-        {keySignatureLabel(initialEntry.accidentals)}
+        {keySignatureLabel(initialEntry.accidentals, locale)}
       </text>
     </g>
   </svg>
 
   <div class="mt-6">
-    <ScaleChordsPanel view={initial} />
+    <ScaleChordsPanel view={initial} locale={locale} />
   </div>
 </div>
 

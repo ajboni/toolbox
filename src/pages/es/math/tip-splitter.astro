@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import TipWidget from '../../../components/TipWidget.astro';
+import { TIP_COPY } from '../../../data/pages/tip';
+
+const canonicalPath = '/es/math/tip-splitter/';
+---
+
+<ToolPage copy={TIP_COPY.es} canonicalPath={canonicalPath} category="math" locale="es">
+  <TipWidget accent="emerald" locale="es" />
+</ToolPage>

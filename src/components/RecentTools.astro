@@ -1,6 +1,17 @@
+---
+import { ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui(locale);
+---
+
 <nav
   data-recent-tools
-  aria-label="Recent tools"
+  aria-label={copy.recentTools}
   class="mt-4 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-2"
 >
   <span
@@ -8,7 +19,7 @@
     hidden
     class="text-[11px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500"
   >
-    Recent
+    {copy.recent}
   </span>
   <ul
     data-recent-list

@@ -1,4 +1,5 @@
 import type { ParamSchema } from '../urlState';
+import type { Locale } from '../i18n';
 import { ROOTS } from './notes';
 import { buildDiatonicChords, type ChordKind } from './chords';
 import { buildScale, findScale } from './scales';
@@ -44,6 +45,7 @@ function toViewNotes(notes: { name: string; pitchClass: number }[]): ViewNote[] 
 
 export function renderScaleChords(
   values: Record<string, string | number | null | undefined>,
+  locale: Locale = 'en',
 ): ScaleChordView {
   const rootName =
     typeof values.root === 'string' ? values.root : SCALE_CHORD_DEFAULTS.root;
@@ -62,7 +64,7 @@ export function renderScaleChords(
   return {
     rootName: root.name,
     scaleId: scale.id,
-    scaleName: scale.name,
+    scaleName: locale === 'es' ? scale.nameEs : scale.name,
     seventh,
     notes: toViewNotes(built.notes),
     chords: chords.map((chord) => ({

@@ -4,9 +4,17 @@ import {
   isValidDate,
   millisToEpoch,
 } from '../lib/timestamp';
+import { UNIX_WIDGET } from '../data/pages/unix';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { wireShare } from './ui';
 
 const schema = { t: 'number' } as const;
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = UNIX_WIDGET[locale];
+const numberFormat = new Intl.NumberFormat(locale === 'es' ? 'es-AR' : 'en-US');
 
 function toLocalInput(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
@@ -19,7 +27,6 @@ function initRoot(root: HTMLElement): void {
   const utcEl = root.querySelector<HTMLElement>('[data-result-utc]');
   const detailEl = root.querySelector<HTMLElement>('[data-result-detail]');
   const extraEl = root.querySelector<HTMLElement>('[data-result-extra]');
-  const shareBtn = root.querySelector<HTMLButtonElement>('[data-share]');
   if (!epochInput || !dateInput || !utcEl) return;
 
   const defaultSeconds = Math.floor(Date.now() / 1000);
@@ -28,13 +35,16 @@ function initRoot(root: HTMLElement): void {
     const epoch = millisToEpoch(date);
     utcEl.textContent = date.toUTCString();
     if (detailEl) {
-      detailEl.textContent = `Local time: ${date.toLocaleString('en-US', {
-        dateStyle: 'full',
-        timeStyle: 'short',
-      })}`;
+      detailEl.textContent = `${copy.localTime}: ${date.toLocaleString(
+        locale === 'es' ? 'es-AR' : 'en-US',
+        {
+          dateStyle: 'full',
+          timeStyle: 'short',
+        },
+      )}`;
     }
     if (extraEl) {
-      extraEl.textContent = `Seconds: ${epoch.seconds.toLocaleString('en-US')} • Milliseconds: ${epoch.milliseconds.toLocaleString('en-US')} • ${formatRelative(epoch.milliseconds)}`;
+      extraEl.textContent = `${copy.seconds}: ${numberFormat.format(epoch.seconds)} • ${copy.milliseconds}: ${numberFormat.format(epoch.milliseconds)} • ${formatRelative(epoch.milliseconds, Date.now(), locale)}`;
     }
   };
 
@@ -42,14 +52,14 @@ function initRoot(root: HTMLElement): void {
     const millis = epochToMillis(epochInput.value);
     if (millis == null) {
       utcEl.textContent = '–';
-      if (detailEl) detailEl.textContent = 'Enter a numeric Unix timestamp.';
+      if (detailEl) detailEl.textContent = copy.invalid;
       if (extraEl) extraEl.textContent = '';
       return;
     }
     const date = new Date(millis);
     if (!isValidDate(date)) {
       utcEl.textContent = '–';
-      if (detailEl) detailEl.textContent = 'That timestamp is out of range.';
+      if (detailEl) detailEl.textContent = copy.outOfRange;
       if (extraEl) extraEl.textContent = '';
       return;
     }
@@ -88,20 +98,7 @@ function initRoot(root: HTMLElement): void {
   epochInput.addEventListener('input', fromEpoch);
   dateInput.addEventListener('change', fromDate);
 
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      const original = shareBtn.textContent;
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = 'Link copied';
-      } catch {
-        shareBtn.textContent = 'Copy failed';
-      }
-      window.setTimeout(() => {
-        shareBtn.textContent = original;
-      }, 1500);
-    });
-  }
+  wireShare(root);
 
   window.addEventListener('popstate', applyState);
 }

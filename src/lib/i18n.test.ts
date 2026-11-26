@@ -3,12 +3,16 @@ import {
   DEFAULT_LOCALE,
   LOCALES,
   UI,
+  categoryPath,
+  changelogPath,
+  homePath,
   isLocale,
   localizePath,
   localeFromPath,
   localized,
   ogImagePath,
   searchIndexPath,
+  searchPath,
   ui,
 } from './i18n';
 
@@ -77,6 +81,22 @@ describe('index and image paths', () => {
   });
 });
 
+describe('shell paths', () => {
+  it('keeps the English routes unprefixed', () => {
+    expect(homePath('en')).toBe('/');
+    expect(searchPath('en')).toBe('/search/');
+    expect(changelogPath('en')).toBe('/changelog/');
+    expect(categoryPath('text', 'en')).toBe('/text/');
+  });
+
+  it('prefixes every Spanish route', () => {
+    expect(homePath('es')).toBe('/es/');
+    expect(searchPath('es')).toBe('/es/search/');
+    expect(changelogPath('es')).toBe('/es/changelog/');
+    expect(categoryPath('text', 'es')).toBe('/es/text/');
+  });
+});
+
 describe('UI dictionary', () => {
   const english = Object.entries(UI.en) as [keyof typeof UI.en, unknown][];
   const spanish = Object.entries(UI.es) as [keyof typeof UI.es, unknown][];
@@ -100,5 +120,9 @@ describe('UI dictionary', () => {
   it('renders counts for both languages', () => {
     expect(ui(DEFAULT_LOCALE).resultCount(1)).toContain('1');
     expect(ui('es').toolsIndexed(12)).toContain('12');
+    expect(ui('en').toolCount(1)).toBe('1 tool');
+    expect(ui('en').toolCount(4)).toBe('4 tools');
+    expect(ui('es').toolCount(1)).toBe('1 herramienta');
+    expect(ui('es').toolCount(4)).toBe('4 herramientas');
   });
 });

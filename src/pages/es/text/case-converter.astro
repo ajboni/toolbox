@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import CaseConverterWidget from '../../../components/CaseConverterWidget.astro';
+import { CASE_COPY } from '../../../data/pages/textBasics';
+
+const canonicalPath = '/es/text/case-converter/';
+---
+
+<ToolPage copy={CASE_COPY.es} canonicalPath={canonicalPath} category="text" locale="es">
+  <CaseConverterWidget accent="sky" locale="es" />
+</ToolPage>

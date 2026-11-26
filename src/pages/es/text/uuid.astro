@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import UuidWidget from '../../../components/UuidWidget.astro';
+import { UUID_COPY } from '../../../data/pages/uuid';
+
+const canonicalPath = '/es/text/uuid/';
+---
+
+<ToolPage copy={UUID_COPY.es} canonicalPath={canonicalPath} category="text" locale="es">
+  <UuidWidget locale="es" accent="sky" />
+</ToolPage>

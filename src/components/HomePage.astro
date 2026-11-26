@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RecentTools from './RecentTools.astro';
+import LatestTools from './LatestTools.astro';
+import CategoryGrid from './CategoryGrid.astro';
+import ToolDirectory from './ToolDirectory.astro';
+import { SITE, SITE_ES } from '../data/site';
+import { TOOLS } from '../data/tools';
+import { breadcrumbs, webApplication } from '../lib/jsonld';
+import { homePath, searchPath, ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui(locale);
+const toolCount = TOOLS.length;
+const description = locale === 'es' ? SITE_ES.description : SITE.description;
+const canonicalPath = homePath(locale);
+
+const jsonLd = [
+  webApplication({
+    name: SITE.name,
+    description,
+    path: canonicalPath,
+  }),
+  breadcrumbs([{ name: copy.home, path: canonicalPath }]),
+];
+---
+
+<BaseLayout
+  title={`${SITE.name} · ${copy.homeTitle}`}
+  description={description}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+  locale={locale}
+>
+  <section>
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{SITE.name}</h1>
+      <span
+        class="rounded-full border border-zinc-200 px-2.5 py-0.5 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+      >
+        {copy.toolCount(toolCount)}
+      </span>
+    </div>
+    <p class="mt-4 max-w-xl text-zinc-600 dark:text-zinc-400">
+      {copy.homeIntro(toolCount)}
+    </p>
+    {
+      locale === 'es' && (
+        <p class="mt-3 max-w-xl text-sm text-zinc-500 dark:text-zinc-400">
+          {copy.englishOnlyNote}
+        </p>
+      )
+    }
+    <a
+      href={searchPath(locale)}
+      data-search-open
+      aria-keyshortcuts="Control+K Meta+K"
+      class="mt-6 flex w-full max-w-xl items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left text-sm text-zinc-500 transition hover:border-zinc-300 hover:text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200"
+    >
+      <svg class="h-4 w-4 shrink-0 text-zinc-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          d="M9 3.5a5.5 5.5 0 1 0 3.4 9.84l3.13 3.13a.75.75 0 1 0 1.06-1.06l-3.13-3.13A5.5 5.5 0 0 0 9 3.5ZM5 9a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      <span class="flex-1">{copy.searchPlaceholder}</span>
+      <kbd
+        data-search-kbd
+        class="hidden rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400 sm:block dark:border-zinc-700 dark:text-zinc-500"
+      >
+        Ctrl K
+      </kbd>
+    </a>
+
+    <RecentTools locale={locale} />
+  </section>
+
+  <LatestTools locale={locale} />
+  <CategoryGrid locale={locale} />
+  <ToolDirectory locale={locale} />
+</BaseLayout>
+
+<script>
+  import '../scripts/homeRecents';
+</script>

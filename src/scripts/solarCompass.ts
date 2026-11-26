@@ -21,6 +21,8 @@ import {
   type SolarViewInput,
 } from '../lib/solarView';
 import { isValidTimeZone } from '../lib/sun';
+import { SHADOW_WIDGET } from '../data/pages/shadow';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { wireShare } from './ui';
 
@@ -39,6 +41,10 @@ const MIN_HEIGHT = 0.2;
 const MAX_HEIGHT = 20;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2100;
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = SHADOW_WIDGET[locale];
 
 interface CompassState {
   year: number;
@@ -226,6 +232,7 @@ function initRoot(root: HTMLElement): void {
     longitude: state.longitude,
     offsetMinutes: offsetFor(),
     height: state.height,
+    locale,
   });
 
   const ensureSamples = (input: SolarViewInput): void => {
@@ -353,7 +360,7 @@ function initRoot(root: HTMLElement): void {
     setText('day-length', readout.dayLength);
     setText('scene-note', readout.sceneNote);
     setText('latitude', `${Math.abs(state.latitude).toFixed(1)}° ${state.latitude >= 0 ? 'N' : 'S'}`);
-    setText('height', formatMeters(state.height));
+    setText('height', formatMeters(state.height, locale));
 
     const status = out('status');
     if (status) {
@@ -363,7 +370,13 @@ function initRoot(root: HTMLElement): void {
 
     dial?.setAttribute(
       'aria-label',
-      `Solar compass. ${readout.time} on ${readout.date}. The sun is ${readout.elevation} above the horizon and the shadow is ${readout.shadow} long, pointing ${readout.direction}. Drag the dial to change the time, the outer ring to change the date.`,
+      copy.dialLive(
+        readout.time,
+        readout.date,
+        readout.elevation,
+        readout.shadow,
+        readout.direction,
+      ),
     );
 
     syncInputs();
@@ -602,7 +615,7 @@ function initRoot(root: HTMLElement): void {
   geoButton?.addEventListener('click', () => {
     if (!navigator.geolocation) return;
     const original = geoButton.textContent;
-    geoButton.textContent = 'Locating…';
+    geoButton.textContent = copy.locating;
     navigator.geolocation.getCurrentPosition(
       (position) => {
         geoButton.textContent = original;
@@ -613,7 +626,7 @@ function initRoot(root: HTMLElement): void {
         render(true);
       },
       () => {
-        geoButton.textContent = 'Location unavailable';
+        geoButton.textContent = copy.locationUnavailable;
         window.setTimeout(() => {
           geoButton.textContent = original;
         }, 1500);

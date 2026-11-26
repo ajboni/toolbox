@@ -1,19 +1,27 @@
 ---
 import { accentClasses, findCategory } from '../data/site';
-import { TOOLS } from '../data/tools';
+import { TOOLS, toolPath, toolText } from '../data/tools';
 import { formatAdded, latestTools } from '../lib/toolFreshness';
+import { changelogPath, ui, type Locale } from '../lib/i18n';
+import ToolLangBadge from './ToolLangBadge.astro';
 
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui(locale);
 const latest = latestTools(TOOLS);
 ---
 
 <section class="mt-10">
   <div class="flex items-baseline justify-between gap-4">
-    <h2 class="text-lg font-semibold tracking-tight">Latest additions</h2>
+    <h2 class="text-lg font-semibold tracking-tight">{copy.latestAdditions}</h2>
     <a
-      href="/changelog/"
+      href={changelogPath(locale)}
       class="text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
     >
-      What's new
+      {copy.whatsNew}
     </a>
   </div>
   <ul class="mt-3 divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -21,22 +29,30 @@ const latest = latestTools(TOOLS);
       latest.map((tool) => {
         const category = findCategory(tool.category);
         const accent = accentClasses(category?.accent);
+        const translated = locale === 'es' && Boolean(category?.es);
+        const categoryName = translated ? category!.es!.name : category?.name;
+        const linkLang = locale === 'es' && !tool.es ? 'en' : undefined;
         return (
           <li>
             <a
-              href={tool.path}
+              href={toolPath(tool, locale)}
+              lang={linkLang}
+              hreflang={linkLang}
               class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition hover:bg-zinc-50 dark:hover:bg-zinc-900"
             >
               <span class:list={['h-2 w-2 shrink-0 rounded-full', accent.bg]} aria-hidden="true" />
-              <span class="min-w-0 flex-1 truncate text-sm font-medium">{tool.title}</span>
+              <span class="min-w-0 flex-1 truncate text-sm font-medium">
+                {toolText(tool, locale).title}
+                <ToolLangBadge lang={linkLang} class="ml-1" />
+              </span>
               <span class="hidden shrink-0 text-xs text-zinc-500 sm:inline dark:text-zinc-400">
-                {category?.name}
+                {categoryName}
               </span>
               <time
                 datetime={tool.added}
                 class="w-12 shrink-0 text-right text-xs text-zinc-400 dark:text-zinc-500"
               >
-                {formatAdded(tool.added)}
+                {formatAdded(tool.added, locale)}
               </time>
             </a>
           </li>

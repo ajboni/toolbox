@@ -12,6 +12,7 @@ import {
   clampBpm,
   clampSwing,
   clearLane,
+  clearPattern,
   clearStep,
   createPattern,
   decodePattern,
@@ -104,6 +105,25 @@ describe('cell editing', () => {
     const cleared = clearLane(pattern, 'kick');
     expect(cleared.cells.kick[0].on).toBe(false);
     expect(cleared.cells.snare[0].on).toBe(true);
+  });
+
+  it('clears every lane but keeps the pattern settings', () => {
+    let pattern = createPattern({ kit: '808', bpm: 140, steps: 32 });
+    pattern = toggleCell(pattern, 'kick', 0);
+    pattern = toggleCell(pattern, 'shaker', 20);
+    pattern = updateTrack(pattern, 'kick', { level: 55, pan: -20 });
+    pattern = { ...pattern, swing: 40, master: 70 };
+    const cleared = clearPattern(pattern);
+    expect(cleared.steps).toBe(32);
+    expect(cleared.kit).toBe('808');
+    expect(cleared.bpm).toBe(140);
+    expect(cleared.swing).toBe(40);
+    expect(cleared.master).toBe(70);
+    expect(cleared.tracks.kick.level).toBe(55);
+    for (const lane of LANES) {
+      expect(cleared.cells[lane]).toHaveLength(32);
+      expect(cleared.cells[lane].every((cell) => !cell.on)).toBe(true);
+    }
   });
 });
 
@@ -338,6 +358,28 @@ describe('randomPattern', () => {
   it('falls back to the first preset for an unknown style', () => {
     const unknown = randomPattern(createPattern(), 'polka', 3);
     expect(unknown.bpm).toBe(PRESETS[0].bpm);
+  });
+
+  it('spreads hits across the whole kit', () => {
+    const covered = new Set<string>();
+    for (let seed = 0; seed < 40; seed += 1) {
+      const pattern = randomPattern(createPattern(), 'techno', seed);
+      for (const lane of LANES) {
+        if (pattern.cells[lane].some((cell) => cell.on)) covered.add(lane);
+      }
+    }
+    for (const lane of ['rim', 'cowbell', 'ohh', 'crash', 'ride', 'ltom', 'mtom', 'htom', 'shaker']) {
+      expect(covered.has(lane)).toBe(true);
+    }
+  });
+
+  it('never writes outside the pattern length', () => {
+    for (let seed = 0; seed < 20; seed += 1) {
+      const pattern = randomPattern(createPattern({ steps: 16 }), 'house', seed);
+      for (const lane of LANES) {
+        expect(pattern.cells[lane]).toHaveLength(16);
+      }
+    }
   });
 
   it('keeps the seeded generator inside the unit interval', () => {

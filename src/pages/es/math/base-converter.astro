@@ -1,0 +1,16 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import BaseConverterWidget from '../../../components/BaseConverterWidget.astro';
+import { BASE_CONVERTER_COPY } from '../../../data/pages/baseConverter';
+
+const canonicalPath = '/es/math/base-converter/';
+---
+
+<ToolPage
+  copy={BASE_CONVERTER_COPY.es}
+  canonicalPath={canonicalPath}
+  category="math"
+  locale="es"
+>
+  <BaseConverterWidget accent="emerald" locale="es" />
+</ToolPage>

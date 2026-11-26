@@ -1,4 +1,5 @@
 import { MAX_CLOCKS, TIMEZONES, ZONE_ALIASES } from '../data/timezones';
+import type { Locale } from './i18n';
 
 export interface ZoneTime {
   time: string;
@@ -76,8 +77,12 @@ export function dayPhase(hour: number): 'day' | 'night' {
   return hour >= 6 && hour < 18 ? 'day' : 'night';
 }
 
-export function formatZoneTime(date: Date, zone: string): ZoneTime {
-  const parts = new Intl.DateTimeFormat('en-US', {
+export function formatZoneTime(
+  date: Date,
+  zone: string,
+  locale: Locale = 'en',
+): ZoneTime {
+  const parts = new Intl.DateTimeFormat(locale === 'es' ? 'es-AR' : 'en-US', {
     timeZone: zone,
     hourCycle: 'h23',
     hour: '2-digit',
@@ -93,6 +98,8 @@ export function formatZoneTime(date: Date, zone: string): ZoneTime {
 
   const hour = Number(get('hour'));
   const time = `${get('hour')}:${get('minute')}:${get('second')}`;
+  const month = get('month');
+  const day = get('day');
 
   return {
     time,
@@ -100,7 +107,7 @@ export function formatZoneTime(date: Date, zone: string): ZoneTime {
     minute: Number(get('minute')),
     second: Number(get('second')),
     weekday: get('weekday'),
-    dateShort: `${get('month')} ${get('day')}`,
+    dateShort: locale === 'es' ? `${day} ${month}` : `${month} ${day}`,
     isDay: dayPhase(hour) === 'day',
   };
 }

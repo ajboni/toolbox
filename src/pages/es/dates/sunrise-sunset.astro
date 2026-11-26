@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import SunWidget from '../../../components/SunWidget.astro';
+import { SUN_COPY } from '../../../data/pages/sunriseSunset';
+
+const canonicalPath = '/es/dates/sunrise-sunset/';
+---
+
+<ToolPage copy={SUN_COPY.es} canonicalPath={canonicalPath} category="dates" locale="es">
+  <SunWidget locale="es" />
+</ToolPage>

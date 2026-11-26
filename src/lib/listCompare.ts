@@ -126,21 +126,34 @@ function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
-export function describeComparison(comparison: ListComparison): string {
+import type { Locale } from './i18n';
+
+export function describeComparison(
+  comparison: ListComparison,
+  locale: Locale = 'en',
+): string {
+  const words =
+    locale === 'es'
+      ? { item: 'elemento', items: 'elementos', dup: 'duplicado', dups: 'duplicados', shared: 'en común' }
+      : { item: 'item', items: 'items', dup: 'duplicate', dups: 'duplicates', shared: 'shared' };
   const a = comparison.duplicatesA
-    ? `${plural(comparison.totalA, 'item', 'items')} (${plural(comparison.duplicatesA, 'duplicate', 'duplicates')})`
-    : plural(comparison.totalA, 'item', 'items');
+    ? `${plural(comparison.totalA, words.item, words.items)} (${plural(comparison.duplicatesA, words.dup, words.dups)})`
+    : plural(comparison.totalA, words.item, words.items);
   const b = comparison.duplicatesB
-    ? `${plural(comparison.totalB, 'item', 'items')} (${plural(comparison.duplicatesB, 'duplicate', 'duplicates')})`
-    : plural(comparison.totalB, 'item', 'items');
-  return `A: ${a} · B: ${b} · ${comparison.both.length} shared`;
+    ? `${plural(comparison.totalB, words.item, words.items)} (${plural(comparison.duplicatesB, words.dup, words.dups)})`
+    : plural(comparison.totalB, words.item, words.items);
+  return `A: ${a} · B: ${b} · ${comparison.both.length} ${words.shared}`;
 }
 
-export function comparisonText(comparison: ListComparison, showCounts: boolean): string {
+export function comparisonText(
+  comparison: ListComparison,
+  showCounts: boolean,
+  locale: Locale = 'en',
+): string {
   const groups: Array<[Group, string, ListEntry[]]> = [
-    ['onlyA', 'Only in A', comparison.onlyA],
-    ['both', 'In both', comparison.both],
-    ['onlyB', 'Only in B', comparison.onlyB],
+    ['onlyA', locale === 'es' ? 'Solo en A' : 'Only in A', comparison.onlyA],
+    ['both', locale === 'es' ? 'En ambos' : 'In both', comparison.both],
+    ['onlyB', locale === 'es' ? 'Solo en B' : 'Only in B', comparison.onlyB],
   ];
 
   const lines: string[] = [];

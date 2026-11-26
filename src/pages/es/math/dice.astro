@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import DiceWidget from '../../../components/DiceWidget.astro';
+import { DICE_COPY } from '../../../data/pages/dice';
+
+const canonicalPath = '/es/math/dice/';
+---
+
+<ToolPage copy={DICE_COPY.es} canonicalPath={canonicalPath} category="math" locale="es">
+  <DiceWidget accent="emerald" locale="es" />
+</ToolPage>

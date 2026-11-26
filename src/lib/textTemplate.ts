@@ -670,13 +670,24 @@ export function findPreset(id: string): TemplatePreset {
   return TEMPLATE_PRESETS.find((preset) => preset.id === id) ?? TEMPLATE_PRESETS[0];
 }
 
-export function describeTemplate(result: TemplateResult): string {
-  if (result.parsedRows === 0) return 'No rows to fill. Paste one row per line.';
-  const rowsLabel = result.parsedRows === 1 ? 'row' : 'rows';
+export function describeTemplate(
+  result: TemplateResult,
+  locale: 'en' | 'es' = 'en',
+): string {
+  if (result.parsedRows === 0) {
+    return locale === 'es'
+      ? 'No hay filas para completar. Pegá una fila por línea.'
+      : 'No rows to fill. Paste one row per line.';
+  }
+  const words =
+    locale === 'es'
+      ? { row: 'fila', rows: 'filas', of: 'de', column: 'columna', columns: 'columnas' }
+      : { row: 'row', rows: 'rows', of: 'of', column: 'column', columns: 'columns' };
+  const rowsLabel = result.parsedRows === 1 ? words.row : words.rows;
   const rows =
     result.emittedRows === result.parsedRows
       ? `${result.parsedRows} ${rowsLabel}`
-      : `${result.emittedRows} of ${result.parsedRows} ${rowsLabel}`;
-  const columns = `${result.columns} ${result.columns === 1 ? 'column' : 'columns'}`;
+      : `${result.emittedRows} ${words.of} ${result.parsedRows} ${rowsLabel}`;
+  const columns = `${result.columns} ${result.columns === 1 ? words.column : words.columns}`;
   return `${rows} · ${columns}`;
 }

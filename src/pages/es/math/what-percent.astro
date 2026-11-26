@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import PercentWidget from '../../../components/PercentWidget.astro';
+import { percentCopy } from '../../../data/pages/percent';
+
+const canonicalPath = '/es/math/what-percent/';
+const copy = percentCopy('what-percent', 'es');
+---
+
+<ToolPage copy={copy} canonicalPath={canonicalPath} category="math" locale="es">
+  <PercentWidget mode="what-percent" accent="emerald" locale="es" />
+</ToolPage>

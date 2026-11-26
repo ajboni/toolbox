@@ -6,8 +6,13 @@ import {
 } from '../lib/percentView';
 import type { ProportionTerm } from '../lib/proportion';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
+import { wireShare } from './ui';
 
 const TERMS: ProportionTerm[] = ['a', 'b', 'c', 'x'];
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
 
 type Control = HTMLInputElement | HTMLSelectElement;
 
@@ -21,7 +26,6 @@ function initRoot(root: HTMLElement): void {
   const valueEl = root.querySelector<HTMLElement>('[data-result-value]');
   const unitEl = root.querySelector<HTMLElement>('[data-result-unit]');
   const detailEl = root.querySelector<HTMLElement>('[data-result-detail]');
-  const shareBtn = root.querySelector<HTMLButtonElement>('[data-share]');
   if (!valueEl) return;
 
   const controls: Record<string, Control> = {};
@@ -76,7 +80,7 @@ function initRoot(root: HTMLElement): void {
   }
 
   const paintResult = (values: Record<string, string | number | null>): void => {
-    const result = renderPercent(mode, values);
+    const result = renderPercent(mode, values, locale);
     valueEl.textContent = result.value;
     if (unitEl) unitEl.textContent = result.unit;
     if (detailEl) detailEl.textContent = result.detail;
@@ -102,20 +106,7 @@ function initRoot(root: HTMLElement): void {
     el.addEventListener('change', handler);
   }
 
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      const original = shareBtn.textContent;
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = 'Link copied';
-      } catch {
-        shareBtn.textContent = 'Copy failed';
-      }
-      window.setTimeout(() => {
-        shareBtn.textContent = original;
-      }, 1500);
-    });
-  }
+  wireShare(root);
 
   window.addEventListener('popstate', () => {
     applyState(readUrlState(schema));

@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import UnixWidget from '../../../components/UnixWidget.astro';
+import { UNIX_COPY } from '../../../data/pages/unix';
+
+const canonicalPath = '/es/dates/unix/';
+---
+
+<ToolPage copy={UNIX_COPY.es} canonicalPath={canonicalPath} category="dates" locale="es">
+  <UnixWidget accent="violet" locale="es" />
+</ToolPage>

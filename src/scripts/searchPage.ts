@@ -9,6 +9,7 @@ import {
 } from '../lib/search';
 import { searchPillClasses } from '../lib/searchPills';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { isLocale, localeFromPath, ui } from '../lib/i18n';
 import { rememberTool } from './recentTools';
 import { renderGroups, renderMessage } from './searchResults';
 
@@ -23,6 +24,9 @@ const defaults = { q: '', cat: 'all' };
 const categoryOrder = CATEGORIES.map((category) => category.slug);
 const categories = new Map(CATEGORIES.map((category) => [category.slug, category]));
 const indexUrl = document.documentElement.dataset.searchIndex ?? '/search.json';
+const locale = document.documentElement.dataset.locale;
+const currentLocale = isLocale(locale) ? locale : localeFromPath(window.location.pathname);
+const copy = ui(currentLocale);
 
 let items: SearchItem[] = [];
 let indexState: 'loading' | 'ready' | 'error' = 'loading';
@@ -60,20 +64,16 @@ function render(): void {
 
   const trimmed = query.trim();
   document.title = trimmed
-    ? `${trimmed} · Search · ${SITE.name}`
-    : `Search tools · ${SITE.name}`;
+    ? `${trimmed} · ${copy.searchTools} · ${SITE.name}`
+    : `${copy.searchTools} · ${SITE.name}`;
 
   if (indexState === 'loading') {
-    if (count) count.textContent = 'Loading tools…';
+    if (count) count.textContent = copy.loadingTitle;
     return;
   }
 
   if (indexState === 'error') {
-    renderMessage(
-      results,
-      'Search is unavailable',
-      'Reload the page, or browse every tool from the home page.',
-    );
+    renderMessage(results, copy.unavailableTitle, copy.searchUnavailableBody);
     if (count) count.textContent = '';
     return;
   }
@@ -94,18 +94,16 @@ function render(): void {
   if (total === 0) {
     renderMessage(
       results,
-      'No tools found',
-      category === 'all'
-        ? 'Try another word, or press the All filter to browse everything.'
-        : 'Try another word, or switch back to All.',
+      copy.noToolsTitle,
+      category === 'all' ? copy.searchNoToolsBody : copy.searchNoToolsCategoryBody,
     );
   } else {
     renderGroups(results, groups, 'page');
   }
 
   if (count) {
-    if (total === 0) count.textContent = 'No tools found';
-    else count.textContent = `${total} tool${total === 1 ? '' : 's'}`;
+    if (total === 0) count.textContent = copy.noToolsTitle;
+    else count.textContent = copy.toolCount(total);
   }
 }
 

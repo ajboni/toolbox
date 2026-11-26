@@ -1,5 +1,7 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { DIFF_WIDGET } from '../data/pages/diff';
+import { localeFromPath, type Locale } from '../lib/i18n';
 import { beautifyForDiff } from '../lib/codeFormat';
 import { diffLines, diffSummary, splitDiffLines } from '../lib/diff';
 import {
@@ -19,9 +21,11 @@ import {
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'sky' } = Astro.props;
+const { accent = 'sky', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = DIFF_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const defaultA = '{"name":"bajtools","category":"text","tools":["json","diff"],"open":true}';
@@ -32,10 +36,10 @@ const formattedB = beautifyForDiff(defaultB);
 const initialLines = diffLines(formattedA.text, formattedB.text, {
   ignoreTrailingWhitespace: true,
 });
-const initialSummary = describeDiff(diffSummary(initialLines));
+const initialSummary = describeDiff(diffSummary(initialLines), locale);
 const initialSplit = splitDiffLines(initialLines);
-const initialHintA = describeDetectedFormat(formattedA.format, true);
-const initialHintB = describeDetectedFormat(formattedB.format, true);
+const initialHintA = describeDetectedFormat(formattedA.format, true, locale);
+const initialHintB = describeDetectedFormat(formattedB.format, true, locale);
 
 const textareaClass =
   'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
@@ -76,7 +80,7 @@ const unifiedButtonClass = `${VIEW_BUTTON_BASE} ${VIEW_BUTTON_INACTIVE}`;
     <div
       class="flex items-center justify-between gap-2 max-sm:order-1 sm:col-start-1 sm:row-start-1"
     >
-      <label for="diff-a" class={labelText}>Original</label>
+      <label for="diff-a" class={labelText}>{copy.original}</label>
       <label for="diff-format-a" class={optionText}>
         <input
           id="diff-format-a"
@@ -85,14 +89,14 @@ const unifiedButtonClass = `${VIEW_BUTTON_BASE} ${VIEW_BUTTON_INACTIVE}`;
           checked
           class={checkboxClass}
         />
-        <span>Format</span>
+        <span>{copy.format}</span>
       </label>
     </div>
 
     <div
       class="flex items-center justify-between gap-2 max-sm:order-4 max-sm:mt-3 sm:col-start-2 sm:row-start-1"
     >
-      <label for="diff-b" class={labelText}>Changed</label>
+      <label for="diff-b" class={labelText}>{copy.changed}</label>
       <label for="diff-format-b" class={optionText}>
         <input
           id="diff-format-b"
@@ -101,7 +105,7 @@ const unifiedButtonClass = `${VIEW_BUTTON_BASE} ${VIEW_BUTTON_INACTIVE}`;
           checked
           class={checkboxClass}
         />
-        <span>Format</span>
+        <span>{copy.format}</span>
       </label>
     </div>
 
@@ -123,11 +127,11 @@ const unifiedButtonClass = `${VIEW_BUTTON_BASE} ${VIEW_BUTTON_INACTIVE}`;
     </p>
     <div class="flex flex-wrap items-center gap-2">
       <label for="diff-indent" class={optionText}>
-        <span>Indent</span>
+        <span>{copy.indent}</span>
         <select id="diff-indent" data-indent class={selectClass}>
-          <option value="2" selected>2 spaces</option>
-          <option value="4">4 spaces</option>
-          <option value="tab">Tabs</option>
+          <option value="2" selected>{copy.twoSpaces}</option>
+          <option value="4">{copy.fourSpaces}</option>
+          <option value="tab">{copy.tabs}</option>
         </select>
       </label>
       <label for="diff-whitespace" class={optionText}>
@@ -138,27 +142,27 @@ const unifiedButtonClass = `${VIEW_BUTTON_BASE} ${VIEW_BUTTON_INACTIVE}`;
           checked
           class={checkboxClass}
         />
-        <span>Ignore trailing spaces</span>
+        <span>{copy.ignoreTrailing}</span>
       </label>
       <div
         role="group"
-        aria-label="Diff view"
+        aria-label={copy.view}
         class="inline-flex items-center rounded-full border border-zinc-300 p-0.5 dark:border-zinc-700"
       >
         <button
           type="button"
           data-view-split
           aria-pressed="true"
-          class={splitButtonClass}>Side by side</button
+          class={splitButtonClass}>{copy.sideBySide}</button
         >
         <button
           type="button"
           data-view-unified
           aria-pressed="false"
-          class={unifiedButtonClass}>Unified</button
+          class={unifiedButtonClass}>{copy.unified}</button
         >
       </div>
-      <button type="button" data-swap class={buttonClass}>Swap sides</button>
+      <button type="button" data-swap class={buttonClass}>{copy.swapSides}</button>
     </div>
   </div>
 
@@ -198,7 +202,7 @@ const unifiedButtonClass = `${VIEW_BUTTON_BASE} ${VIEW_BUTTON_INACTIVE}`;
   </div>
 
   <div class="mt-6 flex flex-wrap justify-center gap-3">
-    <button type="button" data-copy-diff disabled class={buttonClass}>Copy diff</button>
+    <button type="button" data-copy-diff disabled class={buttonClass}>{copy.copyDiff}</button>
   </div>
 </div>
 

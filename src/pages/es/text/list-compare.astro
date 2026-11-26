@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import ListCompareWidget from '../../../components/ListCompareWidget.astro';
+import { LIST_COMPARE_COPY } from '../../../data/pages/listCompare';
+
+const canonicalPath = '/es/text/list-compare/';
+---
+
+<ToolPage copy={LIST_COMPARE_COPY.es} canonicalPath={canonicalPath} category="text" locale="es">
+  <ListCompareWidget accent="sky" locale="es" />
+</ToolPage>

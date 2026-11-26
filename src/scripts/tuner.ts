@@ -16,6 +16,8 @@ import {
 } from '../lib/music/pitch';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { wireShare } from './ui';
+import { TUNER_WIDGET } from '../data/pages/tuner';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 
 const SCHEMA = { ref: 'number', inst: 'string' } as const;
 const PROCESS_INTERVAL_MS = 45;
@@ -39,6 +41,10 @@ function audioContextCtor(): AudioContextCtor | null {
   };
   return scope.AudioContext ?? scope.webkitAudioContext ?? null;
 }
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = TUNER_WIDGET[locale];
 
 function initRoot(root: HTMLElement): void {
   const q = <T extends Element>(selector: string): T | null =>
@@ -211,10 +217,10 @@ function initRoot(root: HTMLElement): void {
       centsEl.textContent = `${formatCents(cents)} cents`;
     }
     if (detailEl) {
-      detailEl.textContent = `${frequency.toFixed(1)} Hz · target ${target.frequency.toFixed(1)} Hz`;
+      detailEl.textContent = `${frequency.toFixed(1)} Hz · ${copy.target} ${target.frequency.toFixed(1)} Hz`;
     }
     setNeedle(cents, inTune);
-    setStatus(inTune ? 'In tune' : 'Listening…');
+    setStatus(inTune ? copy.inTune : copy.listening);
 
     if (target.midi !== activeString) {
       activeString = target.midi;
@@ -236,9 +242,9 @@ function initRoot(root: HTMLElement): void {
       context = null;
     }
     history = [];
-    startButton.textContent = 'Start listening';
-    setStatus('The microphone is only used while the tuner is running.');
-    showIdle('Play a note');
+    startButton.textContent = copy.startListening;
+    setStatus(copy.idleStatus);
+    showIdle(copy.playNote);
   };
 
   const loop = (time: number): void => {
@@ -260,8 +266,8 @@ function initRoot(root: HTMLElement): void {
       handlePitch(result.frequency);
     } else if (time - lastSeen > SILENCE_TIMEOUT_MS) {
       history = [];
-      showIdle('Play a note');
-      setStatus('Listening…');
+      showIdle(copy.playNote);
+      setStatus(copy.listening);
     }
   };
 
@@ -271,17 +277,17 @@ function initRoot(root: HTMLElement): void {
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-      setStatus('This browser does not expose the microphone to web pages.');
+      setStatus(copy.micUnsupported);
       return;
     }
     const Ctor = audioContextCtor();
     if (!Ctor) {
-      setStatus('This browser does not support the Web Audio API.');
+      setStatus(copy.audioUnsupported);
       return;
     }
 
     startButton.disabled = true;
-    setStatus('Waiting for microphone permission…');
+    setStatus(copy.waitingPermission);
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -292,7 +298,7 @@ function initRoot(root: HTMLElement): void {
       });
     } catch {
       startButton.disabled = false;
-      setStatus('Microphone access was blocked. Allow it and try again.');
+      setStatus(copy.permissionBlocked);
       return;
     }
 
@@ -309,7 +315,7 @@ function initRoot(root: HTMLElement): void {
       stream = null;
       context = null;
       startButton.disabled = false;
-      setStatus('The audio engine could not start on this device.');
+      setStatus(copy.engineError);
       return;
     }
 
@@ -317,9 +323,9 @@ function initRoot(root: HTMLElement): void {
     lastSeen = performance.now();
     lastProcess = 0;
     startButton.disabled = false;
-    startButton.textContent = 'Stop';
-    setStatus('Listening…');
-    showIdle('Play a note');
+    startButton.textContent = copy.stopListening;
+    setStatus(copy.listening);
+    showIdle(copy.playNote);
     frameId = requestAnimationFrame(loop);
   };
 
@@ -335,7 +341,7 @@ function initRoot(root: HTMLElement): void {
       history = [];
       syncInstrumentButtons();
       renderStrings();
-      showIdle('Play a note');
+      showIdle(copy.playNote);
       writeUrl();
     });
   }
@@ -346,7 +352,7 @@ function initRoot(root: HTMLElement): void {
       reference = Math.min(maxRef, Math.max(minRef, reference + step));
       syncReference();
       history = [];
-      showIdle('Play a note');
+      showIdle(copy.playNote);
       writeUrl();
     });
   }
@@ -355,7 +361,7 @@ function initRoot(root: HTMLElement): void {
     reference = Math.min(maxRef, Math.max(minRef, Math.round(Number(refRange.value))));
     if (refEl) refEl.textContent = `${reference} Hz`;
     history = [];
-    showIdle('Play a note');
+    showIdle(copy.playNote);
   });
   refRange?.addEventListener('change', () => writeUrl());
 
@@ -364,7 +370,7 @@ function initRoot(root: HTMLElement): void {
   syncInstrumentButtons();
   syncReference();
   renderStrings();
-  showIdle('Play a note');
+  showIdle(copy.playNote);
   wireShare(root);
 }
 

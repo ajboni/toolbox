@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import SqlWidget from '../../../components/SqlWidget.astro';
+import { SQL_COPY } from '../../../data/pages/textCode';
+
+const canonicalPath = '/es/text/sql/';
+---
+
+<ToolPage copy={SQL_COPY.es} canonicalPath={canonicalPath} category="text" locale="es" focusFill>
+  <SqlWidget locale="es" />
+</ToolPage>

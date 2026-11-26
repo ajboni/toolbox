@@ -1,5 +1,6 @@
 ---
 import { CITIES, DEFAULT_CITY } from '../data/cities';
+import { SHADOW_WIDGET } from '../data/pages/shadow';
 import {
   COMPASS_RADIUS,
   COMPASS_VIEWBOX,
@@ -10,6 +11,14 @@ import {
   readoutsFor,
 } from '../lib/solarView';
 import { dayOfYearFor, offsetForDay } from '../lib/solar';
+import { localeFromPath, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = SHADOW_WIDGET[locale];
 
 const PRESETS = ['madrid', 'london', 'new-york', 'tokyo', 'sydney', 'reykjavik'];
 const presetCities = PRESETS.map((slug) => CITIES.find((city) => city.slug === slug)!).filter(
@@ -32,10 +41,14 @@ const input = {
   longitude: DEFAULT_CITY.lon,
   offsetMinutes,
   height,
+  locale,
 };
 const view = buildSolarView(input);
 const readout = readoutsFor(view, input);
-const months = monthLabels(year);
+const months = monthLabels(year, locale);
+const cardinal = locale === 'es'
+  ? { north: 'N', east: 'E', south: 'S', west: 'O' }
+  : { north: 'N', east: 'E', south: 'S', west: 'W' };
 
 const cardClass =
   'rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900';
@@ -71,7 +84,7 @@ const scaleTransform = `translate(${view.scene.figureX} ${view.scene.groundY}) s
         viewBox={COMPASS_VIEWBOX}
         tabindex="0"
         role="img"
-        aria-label="Solar compass. Drag the sun to change the time, drag the outer ring to change the date."
+        aria-label={copy.compassAria}
         class="mx-auto w-full max-w-[440px] cursor-crosshair touch-none select-none"
       >
         <circle
@@ -116,10 +129,10 @@ const scaleTransform = `translate(${view.scene.figureX} ${view.scene.groundY}) s
           class="fill-none stroke-zinc-300 dark:stroke-zinc-700"
           stroke-width="0.9"></circle>
 
-        <text x="0" y="-88" text-anchor="middle" class="fill-zinc-500 text-[7px] font-semibold dark:fill-zinc-400">N</text>
-        <text x="88" y="0" text-anchor="middle" dominant-baseline="middle" class="fill-zinc-500 text-[7px] font-semibold dark:fill-zinc-400">E</text>
-        <text x="0" y="88" text-anchor="middle" class="fill-zinc-500 text-[7px] font-semibold dark:fill-zinc-400">S</text>
-        <text x="-88" y="0" text-anchor="middle" dominant-baseline="middle" class="fill-zinc-500 text-[7px] font-semibold dark:fill-zinc-400">W</text>
+        <text x="0" y="-88" text-anchor="middle" class="fill-zinc-500 text-[7px] font-semibold dark:fill-zinc-400">{cardinal.north}</text>
+        <text x="88" y="0" text-anchor="middle" dominant-baseline="middle" class="fill-zinc-500 text-[7px] font-semibold dark:fill-zinc-400">{cardinal.east}</text>
+        <text x="0" y="88" text-anchor="middle" class="fill-zinc-500 text-[7px] font-semibold dark:fill-zinc-400">{cardinal.south}</text>
+        <text x="-88" y="0" text-anchor="middle" dominant-baseline="middle" class="fill-zinc-500 text-[7px] font-semibold dark:fill-zinc-400">{cardinal.west}</text>
 
         <path
           data-part="analemma"
@@ -166,17 +179,17 @@ const scaleTransform = `translate(${view.scene.figureX} ${view.scene.groundY}) s
             </button>
           ))
         }
-        <button type="button" data-now class={chipClass}>Now</button>
-        <button type="button" data-noon class={chipClass} aria-label="Jump to solar noon">
-          Noon
+        <button type="button" data-now class={chipClass}>{copy.now}</button>
+        <button type="button" data-noon class={chipClass} aria-label={copy.noonAria}>
+          {copy.noon}
         </button>
-        <button type="button" data-geo class={chipClass}>My location</button>
+        <button type="button" data-geo class={chipClass}>{copy.myLocation}</button>
       </div>
 
       <div class="mt-4 grid gap-3 sm:grid-cols-2">
         <label class="flex flex-col gap-1">
           <span class={labelClass}>
-            Latitude
+            {copy.latitude}
             <span data-out="latitude" class="ml-1 font-semibold text-zinc-700 tabular-nums dark:text-zinc-300">40.4° N</span>
           </span>
           <input
@@ -191,7 +204,7 @@ const scaleTransform = `translate(${view.scene.figureX} ${view.scene.groundY}) s
         </label>
         <label class="flex flex-col gap-1">
           <span class={labelClass}>
-            Object height
+            {copy.objectHeight}
             <span data-out="height" class="ml-1 font-semibold text-zinc-700 tabular-nums dark:text-zinc-300">1.8 m</span>
           </span>
           <input
@@ -260,7 +273,7 @@ const scaleTransform = `translate(${view.scene.figureX} ${view.scene.groundY}) s
 
     <div class="min-w-0 space-y-3">
       <div class={cardClass}>
-        <p class={labelClass}>Local time</p>
+        <p class={labelClass}>{copy.localTime}</p>
         <p data-out="time" class="text-3xl font-bold tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
           {readout.time}
         </p>
@@ -271,27 +284,27 @@ const scaleTransform = `translate(${view.scene.figureX} ${view.scene.groundY}) s
 
       <div class="grid grid-cols-2 gap-2">
         <div class={cardClass}>
-          <p class={labelClass}>Sun height</p>
+          <p class={labelClass}>{copy.sunHeight}</p>
           <p data-out="elevation" class:list={['text-lg', valueClass]}>{readout.elevation}</p>
         </div>
         <div class={cardClass}>
-          <p class={labelClass}>Sun azimuth</p>
+          <p class={labelClass}>{copy.sunAzimuth}</p>
           <p data-out="azimuth" class:list={['text-lg', valueClass]}>{readout.azimuth}</p>
         </div>
         <div class:list={[cardClass, 'border-amber-300/70 dark:border-amber-500/30']}>
-          <p class={labelClass}>Shadow length</p>
+          <p class={labelClass}>{copy.shadowLength}</p>
           <p data-out="shadow" class="text-lg font-semibold tabular-nums text-amber-600 dark:text-amber-400">
             {readout.shadow}
           </p>
         </div>
         <div class={cardClass}>
-          <p class={labelClass}>Shadow ratio</p>
+          <p class={labelClass}>{copy.shadowRatio}</p>
           <p data-out="ratio" class:list={['text-lg', valueClass]}>{readout.ratio}</p>
         </div>
       </div>
 
       <div class={cardClass}>
-        <p class={labelClass}>Shadow direction</p>
+        <p class={labelClass}>{copy.shadowDirection}</p>
         <p data-out="direction" class="text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
           {readout.direction}
         </p>
@@ -300,19 +313,19 @@ const scaleTransform = `translate(${view.scene.figureX} ${view.scene.groundY}) s
       <div class={cardClass}>
         <dl class="space-y-1.5 text-sm">
           <div class="flex items-center justify-between gap-2">
-            <dt class="text-zinc-500 dark:text-zinc-400">Sunrise</dt>
+            <dt class="text-zinc-500 dark:text-zinc-400">{copy.sunrise}</dt>
             <dd data-out="sunrise" class={valueClass}>{readout.sunrise}</dd>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <dt class="text-zinc-500 dark:text-zinc-400">Solar noon</dt>
+            <dt class="text-zinc-500 dark:text-zinc-400">{copy.solarNoon}</dt>
             <dd data-out="solar-noon" class={valueClass}>{readout.solarNoon}</dd>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <dt class="text-zinc-500 dark:text-zinc-400">Sunset</dt>
+            <dt class="text-zinc-500 dark:text-zinc-400">{copy.sunset}</dt>
             <dd data-out="sunset" class={valueClass}>{readout.sunset}</dd>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <dt class="text-zinc-500 dark:text-zinc-400">Day length</dt>
+            <dt class="text-zinc-500 dark:text-zinc-400">{copy.dayLength}</dt>
             <dd data-out="day-length" class={valueClass}>{readout.dayLength}</dd>
           </div>
         </dl>
@@ -330,36 +343,36 @@ const scaleTransform = `translate(${view.scene.figureX} ${view.scene.groundY}) s
         data-share
         class="w-full rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
       >
-        Copy link
+        {copy.copyLink}
       </button>
     </div>
   </div>
 
   <details class="mt-6 text-sm">
-    <summary class="cursor-pointer text-zinc-500 dark:text-zinc-400">Exact values</summary>
+    <summary class="cursor-pointer text-zinc-500 dark:text-zinc-400">{copy.exactValues}</summary>
     <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <label class="flex flex-col gap-1">
-        <span class={labelClass}>Date</span>
+        <span class={labelClass}>{copy.date}</span>
         <input type="date" data-input="date" class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" />
       </label>
       <label class="flex flex-col gap-1">
-        <span class={labelClass}>Time</span>
+        <span class={labelClass}>{copy.time}</span>
         <input type="time" data-input="time" step="60" class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" />
       </label>
       <label class="flex flex-col gap-1">
-        <span class={labelClass}>Time zone (IANA)</span>
+        <span class={labelClass}>{copy.timezone}</span>
         <input type="text" autocomplete="off" spellcheck="false" data-input="tz" class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" />
       </label>
       <label class="flex flex-col gap-1">
-        <span class={labelClass}>Latitude</span>
+        <span class={labelClass}>{copy.latitude}</span>
         <input type="number" step="any" inputmode="decimal" data-input="lat" class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" />
       </label>
       <label class="flex flex-col gap-1">
-        <span class={labelClass}>Longitude</span>
+        <span class={labelClass}>{copy.longitude}</span>
         <input type="number" step="any" inputmode="decimal" data-input="lon" class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" />
       </label>
       <label class="flex flex-col gap-1">
-        <span class={labelClass}>Height (m)</span>
+        <span class={labelClass}>{copy.height}</span>
         <input type="number" step="0.1" inputmode="decimal" data-input="height" class="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" />
       </label>
     </div>

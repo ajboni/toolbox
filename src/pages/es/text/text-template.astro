@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import TextTemplateWidget from '../../../components/TextTemplateWidget.astro';
+import { TEXT_TEMPLATE_COPY } from '../../../data/pages/textTemplate';
+
+const canonicalPath = '/es/text/text-template/';
+---
+
+<ToolPage copy={TEXT_TEMPLATE_COPY.es} canonicalPath={canonicalPath} category="text" locale="es" wide focusFill>
+  <TextTemplateWidget locale="es" />
+</ToolPage>

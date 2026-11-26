@@ -1,9 +1,15 @@
 import { decodeUrl, encodeUrl } from '../lib/urlEncode';
+import { BASIC_TEXT_WIDGET } from '../data/pages/textBasics';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { wireCopy, wireShare } from './ui';
 
 const schema = { in: 'string', dir: 'string' } as const;
 const defaults = { in: 'a b&c=d?e', dir: 'encode' };
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = BASIC_TEXT_WIDGET[locale];
 
 function initRoot(root: HTMLElement): void {
   const input = root.querySelector<HTMLTextAreaElement>('[data-text-input]');
@@ -16,7 +22,7 @@ function initRoot(root: HTMLElement): void {
     if (dirSelect.value === 'decode') {
       const decoded = decodeUrl(input.value);
       output.value = decoded ?? '';
-      if (statusEl) statusEl.textContent = decoded == null ? 'That is not a valid encoded string.' : '';
+      if (statusEl) statusEl.textContent = decoded == null ? (copy.invalidEncoded ?? '') : '';
       return;
     }
     output.value = encodeUrl(input.value);

@@ -4,7 +4,9 @@ import { otherLocale } from '../data/translations';
 import {
   HREFLANG,
   LANGUAGE_LABEL,
+  changelogPath,
   localeFromPath,
+  searchPath,
   ui,
   type Locale,
 } from '../lib/i18n';
@@ -38,16 +40,16 @@ const year = new Date().getFullYear();
     <p>
       &copy; {year} {SITE.name}. {copy.builtAsStatic}
       <a
-        href="/search/"
+        href={searchPath(locale)}
         class="ml-2 font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
       >
         {copy.search}
       </a>
       <a
-        href="/changelog/"
+        href={changelogPath(locale)}
         class="ml-2 font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
       >
-        Changelog
+        {copy.changelog}
       </a>
       {
         altHref && (

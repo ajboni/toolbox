@@ -1,22 +1,32 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { DURATION_WIDGET } from '../data/pages/duration';
 import { addDays, formatYmd, toISODate } from '../lib/dates';
 import { durationBetween } from '../lib/duration';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'violet' } = Astro.props;
+const { accent = 'violet', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = DURATION_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
+const numberFormat = new Intl.NumberFormat(locale === 'es' ? 'es-AR' : 'en-US');
 
 const today = new Date();
 const defaultFrom = toISODate(today);
 const defaultTo = toISODate(addDays(today, 30));
 
 const initial = durationBetween(new Date(defaultFrom), new Date(defaultTo));
-const value = formatYmd(initial);
-const detail = `${initial.totalDays.toLocaleString('en-US')} days, ${initial.totalWeeks.toLocaleString('en-US')} weeks or ${initial.totalHours.toLocaleString('en-US')} hours in total.`;
+const value = formatYmd(initial, locale);
+const detail = copy.detail(
+  '',
+  numberFormat.format(initial.totalDays),
+  numberFormat.format(initial.totalWeeks),
+  numberFormat.format(initial.totalHours),
+);
 
 const inputClass =
   'rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
@@ -32,11 +42,11 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
 >
   <div class="mx-auto grid max-w-lg gap-4 sm:grid-cols-2">
     <label class={labelClass}>
-      <span class={labelText}>From</span>
+      <span class={labelText}>{copy.from}</span>
       <input type="date" data-from-input value={defaultFrom} class={inputClass} />
     </label>
     <label class={labelClass}>
-      <span class={labelText}>To</span>
+      <span class={labelText}>{copy.to}</span>
       <input type="date" data-to-input value={defaultTo} class={inputClass} />
     </label>
   </div>
@@ -62,7 +72,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

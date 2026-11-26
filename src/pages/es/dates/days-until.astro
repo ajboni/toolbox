@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import DaysUntilWidget from '../../../components/DaysUntilWidget.astro';
+import { daysUntilCopy } from '../../../data/pages/daysUntil';
+
+const canonicalPath = '/es/dates/days-until/';
+const copy = daysUntilCopy('es');
+---
+
+<ToolPage copy={copy} canonicalPath={canonicalPath} category="dates" locale="es">
+  <DaysUntilWidget mode="picker" locale="es" />
+</ToolPage>

@@ -7,15 +7,25 @@ import {
   toISODate,
 } from '../lib/dates';
 import { accentClasses, type AccentName, DEFAULT_ACCENT } from '../data/site';
+import { DAYS_UNTIL_WIDGET } from '../data/pages/daysUntil';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   mode?: 'picker' | 'annual';
   month?: number;
   day?: number;
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { mode = 'picker', month, day, accent = DEFAULT_ACCENT } = Astro.props;
+const {
+  mode = 'picker',
+  month,
+  day,
+  accent = DEFAULT_ACCENT,
+  locale = localeFromPath(Astro.url.pathname),
+} = Astro.props;
+const copy = DAYS_UNTIL_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const target =
@@ -25,21 +35,21 @@ const target =
 
 const days = daysUntil(target);
 const { weeks, remainderDays, months } = humanizeDays(days);
-const targetLong = target.toLocaleDateString('en-US', {
+const targetLong = target.toLocaleDateString(locale === 'es' ? 'es-AR' : 'en-US', {
   weekday: 'long',
   year: 'numeric',
   month: 'long',
   day: 'numeric',
 });
 
-let label = days === 1 ? 'day' : 'days';
+let label = days === 1 ? copy.day : copy.days;
 let detail =
   days > 0
-    ? `That's about ${weeks} weeks and ${remainderDays} days, or roughly ${months} months. Target: ${targetLong}.`
+    ? copy.detailFuture(weeks, remainderDays, months, targetLong)
     : days === 0
-      ? `It's today: ${targetLong}.`
-      : `That date was ${targetLong}.`;
-if (days < 0) label = 'days ago';
+      ? copy.detailToday(targetLong)
+      : copy.detailPast(targetLong);
+if (days < 0) label = copy.daysAgo;
 
 const number = Math.abs(days);
 ---
@@ -55,7 +65,7 @@ const number = Math.abs(days);
     mode === 'picker' && (
       <label class="mx-auto flex max-w-xs flex-col gap-1">
         <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-          Pick a date
+          {copy.pickDate}
         </span>
         <input
           type="date"
@@ -99,7 +109,7 @@ const number = Math.abs(days);
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

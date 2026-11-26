@@ -11,6 +11,8 @@ import {
   type SqlKeywordCase,
 } from '../lib/sqlFormat';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { SQL_WIDGET } from '../data/pages/textCode';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { wireCopy } from './ui';
 
 const CONTENT_KEY = 'sql:content';
@@ -24,6 +26,10 @@ const schema = {
 
 const STATUS_BASE = 'mt-2 text-xs text-zinc-500 dark:text-zinc-500';
 const STATUS_ERROR = 'mt-2 text-xs text-rose-600 dark:text-rose-400';
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = SQL_WIDGET[locale];
 
 type Mode = 'format' | 'min';
 
@@ -107,7 +113,7 @@ function initRoot(root: HTMLElement): void {
     output.innerHTML = result.ok ? highlightSql(result.output) : '';
 
     if (statusEl) {
-      statusEl.textContent = result.ok ? '' : `Could not parse SQL: ${result.error}`;
+      statusEl.textContent = result.ok ? '' : `${copy.parseError}${result.error}`;
       statusEl.className = result.ok ? STATUS_BASE : STATUS_ERROR;
     }
   };

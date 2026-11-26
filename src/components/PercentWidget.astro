@@ -1,20 +1,25 @@
 ---
 import { accentClasses, type AccentName, DEFAULT_ACCENT } from '../data/site';
+import { PERCENT_WIDGET } from '../data/pages/percent';
 import {
   PERCENT_DEFAULTS,
   renderPercent,
   type PercentMode,
 } from '../lib/percentView';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   mode: PercentMode;
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { mode, accent = DEFAULT_ACCENT } = Astro.props;
+const { mode, accent = DEFAULT_ACCENT, locale = localeFromPath(Astro.url.pathname) } =
+  Astro.props;
+const copy = PERCENT_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 const defaults = PERCENT_DEFAULTS[mode];
-const initial = renderPercent(mode, defaults);
+const initial = renderPercent(mode, defaults, locale);
 
 const inputClass =
   'rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
@@ -32,7 +37,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       mode === 'percent-of' && (
         <>
           <label class={labelClass}>
-            <span class={labelText}>Percent (%)</span>
+            <span class={labelText}>{copy.percent}</span>
             <input
               type="number"
               step="any"
@@ -42,7 +47,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
             />
           </label>
           <label class={labelClass}>
-            <span class={labelText}>Value</span>
+            <span class={labelText}>{copy.value}</span>
             <input
               type="number"
               step="any"
@@ -59,7 +64,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       mode === 'what-percent' && (
         <>
           <label class={labelClass}>
-            <span class={labelText}>Part</span>
+            <span class={labelText}>{copy.part}</span>
             <input
               type="number"
               step="any"
@@ -69,7 +74,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
             />
           </label>
           <label class={labelClass}>
-            <span class={labelText}>Whole</span>
+            <span class={labelText}>{copy.whole}</span>
             <input
               type="number"
               step="any"
@@ -86,7 +91,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       mode === 'change' && (
         <>
           <label class={labelClass}>
-            <span class={labelText}>From</span>
+            <span class={labelText}>{copy.from}</span>
             <input
               type="number"
               step="any"
@@ -96,7 +101,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
             />
           </label>
           <label class={labelClass}>
-            <span class={labelText}>To</span>
+            <span class={labelText}>{copy.to}</span>
             <input
               type="number"
               step="any"
@@ -113,7 +118,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       mode === 'add-subtract' && (
         <>
           <label class={labelClass}>
-            <span class={labelText}>Value</span>
+            <span class={labelText}>{copy.value}</span>
             <input
               type="number"
               step="any"
@@ -123,7 +128,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
             />
           </label>
           <label class={labelClass}>
-            <span class={labelText}>Percent (%)</span>
+            <span class={labelText}>{copy.percent}</span>
             <input
               type="number"
               step="any"
@@ -133,10 +138,10 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
             />
           </label>
           <label class={labelClass}>
-            <span class={labelText}>Operation</span>
+            <span class={labelText}>{copy.operation}</span>
             <select data-field="op" class={inputClass}>
-              <option value="add">Add (+)</option>
-              <option value="subtract">Subtract (−)</option>
+              <option value="add">{copy.add}</option>
+              <option value="subtract">{copy.subtract}</option>
             </select>
           </label>
         </>
@@ -147,7 +152,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       mode === 'rule-of-three' && (
         <>
           <label class={labelClass}>
-            <span class={labelText}>Solve for</span>
+            <span class={labelText}>{copy.solveFor}</span>
             <select data-field="unknown" class={inputClass}>
               <option value="x">X</option>
               <option value="a">A</option>
@@ -227,7 +232,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

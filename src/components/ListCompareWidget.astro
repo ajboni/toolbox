@@ -1,12 +1,16 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { LIST_COMPARE_WIDGET } from '../data/pages/listCompare';
 import { compareLists, describeComparison, formatGroup } from '../lib/listCompare';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'sky' } = Astro.props;
+const { accent = 'sky', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = LIST_COMPARE_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const defaultA = `1200
@@ -21,7 +25,7 @@ const defaultB = `1345
 6120`;
 
 const initial = compareLists(defaultA, defaultB);
-const initialSummary = describeComparison(initial);
+const initialSummary = describeComparison(initial, locale);
 
 const textareaClass =
   'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
@@ -47,37 +51,37 @@ const copyClass =
   <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
     <label class={optionLabel}>
       <input type="checkbox" data-ignore-case class="h-4 w-4" />
-      <span>Ignore case</span>
+      <span>{copy.ignoreCase}</span>
     </label>
     <label class={optionLabel}>
       <input type="checkbox" data-trim checked class="h-4 w-4" />
-      <span>Trim spaces</span>
+      <span>{copy.trim}</span>
     </label>
     <label class={optionLabel}>
       <input type="checkbox" data-show-counts class="h-4 w-4" />
-      <span>Show occurrence counts</span>
+      <span>{copy.showCounts}</span>
     </label>
     <label class={optionLabel}>
       <input type="checkbox" data-sort class="h-4 w-4" />
-      <span>Sort results</span>
+      <span>{copy.sortResults}</span>
     </label>
     <label class={optionLabel}>
-      <span>Split items on</span>
+      <span>{copy.splitOn}</span>
       <select data-separators class={selectClass}>
-        <option value="lines">Lines</option>
-        <option value="commas">Lines and commas</option>
-        <option value="wide">Lines, commas, tabs and semicolons</option>
+        <option value="lines">{copy.lines}</option>
+        <option value="commas">{copy.commas}</option>
+        <option value="wide">{copy.wide}</option>
       </select>
     </label>
   </div>
 
   <div class="mt-4 grid gap-4 sm:grid-cols-2">
     <label class="flex flex-col gap-1">
-      <span class={labelText}>List A</span>
+      <span class={labelText}>{copy.listA}</span>
       <textarea data-list-a rows="8" spellcheck="false" class={textareaClass}>{defaultA}</textarea>
     </label>
     <label class="flex flex-col gap-1">
-      <span class={labelText}>List B</span>
+      <span class={labelText}>{copy.listB}</span>
       <textarea data-list-b rows="8" spellcheck="false" class={textareaClass}>{defaultB}</textarea>
     </label>
   </div>
@@ -86,7 +90,7 @@ const copyClass =
     <p data-summary class="text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite">
       {initialSummary}
     </p>
-    <button type="button" data-download class={buttonClass}>Download results</button>
+    <button type="button" data-download class={buttonClass}>{copy.downloadResults}</button>
   </div>
 
   <figure class="mt-6">
@@ -96,20 +100,20 @@ const copyClass =
       class="mx-auto h-auto w-full max-w-md"
       aria-labelledby="venn-title venn-desc"
     >
-      <title id="venn-title">List overlap</title>
+      <title id="venn-title">{copy.vennTitle}</title>
       <desc id="venn-desc" data-venn-desc>
-        {initial.onlyA.length} only in A, {initial.both.length} in both, {initial.onlyB.length} only in B
+        {copy.vennDesc(initial.onlyA.length, initial.both.length, initial.onlyB.length)}
       </desc>
       <circle cx="160" cy="125" r="100" fill="currentColor" class="text-sky-500/20 dark:text-sky-400/20"></circle>
       <circle cx="260" cy="125" r="100" fill="currentColor" class="text-sky-500/20 dark:text-sky-400/20"></circle>
       <circle cx="160" cy="125" r="100" fill="none" stroke="currentColor" stroke-width="2" class="text-sky-600 dark:text-sky-400"></circle>
       <circle cx="260" cy="125" r="100" fill="none" stroke="currentColor" stroke-width="2" class="text-sky-600 dark:text-sky-400"></circle>
       <text x="110" y="118" text-anchor="middle" class="fill-zinc-900 text-2xl font-bold dark:fill-zinc-50" data-venn-only-a>{initial.onlyA.length}</text>
-      <text x="110" y="144" text-anchor="middle" class="fill-zinc-500 text-xs dark:fill-zinc-400">Only A</text>
+      <text x="110" y="144" text-anchor="middle" class="fill-zinc-500 text-xs dark:fill-zinc-400">{copy.onlyA}</text>
       <text x="210" y="118" text-anchor="middle" class="fill-zinc-900 text-2xl font-bold dark:fill-zinc-50" data-venn-both>{initial.both.length}</text>
-      <text x="210" y="144" text-anchor="middle" class="fill-zinc-500 text-xs dark:fill-zinc-400">In both</text>
+      <text x="210" y="144" text-anchor="middle" class="fill-zinc-500 text-xs dark:fill-zinc-400">{copy.both}</text>
       <text x="310" y="118" text-anchor="middle" class="fill-zinc-900 text-2xl font-bold dark:fill-zinc-50" data-venn-only-b>{initial.onlyB.length}</text>
-      <text x="310" y="144" text-anchor="middle" class="fill-zinc-500 text-xs dark:fill-zinc-400">Only B</text>
+      <text x="310" y="144" text-anchor="middle" class="fill-zinc-500 text-xs dark:fill-zinc-400">{copy.onlyB}</text>
     </svg>
   </figure>
 
@@ -117,10 +121,10 @@ const copyClass =
     <section class={panelClass}>
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          Only in A
+          {copy.onlyA}
           <span data-count-only-a class:list={['ml-1', accentColor]}>{initial.onlyA.length}</span>
         </h3>
-        <button type="button" data-copy="[data-result-only-a]" class={copyClass}>Copy</button>
+        <button type="button" data-copy="[data-result-only-a]" class={copyClass}>{copy.copy}</button>
       </div>
       <pre data-result-only-a class={preClass}>{formatGroup(initial.onlyA, 'onlyA', false) || '–'}</pre>
     </section>
@@ -128,10 +132,10 @@ const copyClass =
     <section class={panelClass}>
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          In both
+          {copy.both}
           <span data-count-both class:list={['ml-1', accentColor]}>{initial.both.length}</span>
         </h3>
-        <button type="button" data-copy="[data-result-both]" class={copyClass}>Copy</button>
+        <button type="button" data-copy="[data-result-both]" class={copyClass}>{copy.copy}</button>
       </div>
       <pre data-result-both class={preClass}>{formatGroup(initial.both, 'both', false) || '–'}</pre>
     </section>
@@ -139,10 +143,10 @@ const copyClass =
     <section class={panelClass}>
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          Only in B
+          {copy.onlyB}
           <span data-count-only-b class:list={['ml-1', accentColor]}>{initial.onlyB.length}</span>
         </h3>
-        <button type="button" data-copy="[data-result-only-b]" class={copyClass}>Copy</button>
+        <button type="button" data-copy="[data-result-only-b]" class={copyClass}>{copy.copy}</button>
       </div>
       <pre data-result-only-b class={preClass}>{formatGroup(initial.onlyB, 'onlyB', false) || '–'}</pre>
     </section>

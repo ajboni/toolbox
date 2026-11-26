@@ -1,11 +1,15 @@
 ---
 import type { ScaleChordView } from '../lib/music/view';
+import { CHORD_FINDER_WIDGET } from '../data/pages/chordFinder';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   view: ScaleChordView;
+  locale?: Locale;
 }
 
-const { view } = Astro.props;
+const { view, locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = CHORD_FINDER_WIDGET[locale];
 
 const cardClass = [
   'rounded-xl border p-4 transition-colors',
@@ -37,7 +41,7 @@ const playButtonClass =
           type="button"
           data-note
           data-note-play
-          aria-label={`Play note ${note.name}`}
+          aria-label={copy.playNote(note.name)}
           class="cursor-pointer rounded-full border border-zinc-300 px-3 py-1 text-sm font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-default dark:border-zinc-700 dark:focus-visible:ring-zinc-500 data-[playing]:border-fuchsia-400 data-[playing]:bg-fuchsia-50 dark:data-[playing]:border-fuchsia-500/60 dark:data-[playing]:bg-fuchsia-950/40"
         >
           {note.name}
@@ -54,7 +58,7 @@ const playButtonClass =
             type="button"
             data-chord-play
             class={playButtonClass}
-            aria-label={`Play chord ${chord.symbol || chord.roman}`}
+            aria-label={copy.playChord(chord.symbol || chord.roman)}
           >
             <div class="flex items-baseline justify-between gap-2">
               <span
@@ -74,7 +78,7 @@ const playButtonClass =
               {chord.notes.map((note) => note.name).join(' ')}
             </p>
             <span data-chord-quality class="sr-only">
-              {chord.quality}
+              {chord.kind}
             </span>
           </button>
         </li>

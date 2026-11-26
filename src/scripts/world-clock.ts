@@ -1,4 +1,5 @@
 import { DEFAULT_CLOCKS, MAX_CLOCKS, TIMEZONES } from '../data/timezones';
+import { WORLD_CLOCK_WIDGET } from '../data/pages/worldClock';
 import {
   formatZoneTime,
   normalizeZone,
@@ -16,11 +17,16 @@ import {
   type BoardState,
 } from '../lib/persistedState';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { wireShare } from './ui';
 
 const schema = { clock: 'string', face: 'string', seconds: 'number' } as const;
 const FACES = ['digital', 'analog', 'minimal'] as const;
 type Face = (typeof FACES)[number];
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = WORLD_CLOCK_WIDGET[locale];
 
 const DEFAULT_PARAMS: BoardState = {
   clock: DEFAULT_CLOCKS.join(','),
@@ -120,7 +126,7 @@ function initRoot(root: HTMLElement): void {
     for (const card of Array.from(grid.children) as HTMLElement[]) {
       const zone = card.dataset.zone;
       if (!zone) continue;
-      const time = formatZoneTime(now, zone);
+      const time = formatZoneTime(now, zone, locale);
       const showSeconds = state.seconds && state.face !== 'minimal';
       card.dataset.face = state.face;
       card.dataset.phase = time.isDay ? 'day' : 'night';
@@ -171,15 +177,15 @@ function initRoot(root: HTMLElement): void {
     const resolved = token.trim().toLowerCase() === 'local' ? localZone() : token;
     const zone = normalizeZone(resolved);
     if (!zone) {
-      showMessage('Unknown time zone. Try a city, a country code or an IANA zone.');
+      showMessage(copy.unknownZone);
       return;
     }
     if (state.zones.includes(zone)) {
-      showMessage('That time zone is already on the board.');
+      showMessage(copy.duplicateZone);
       return;
     }
     if (state.zones.length >= MAX_CLOCKS) {
-      showMessage(`You can show up to ${MAX_CLOCKS} clocks.`);
+      showMessage(copy.maxClocks(MAX_CLOCKS));
       return;
     }
     state.zones = [...state.zones, zone];
@@ -189,7 +195,7 @@ function initRoot(root: HTMLElement): void {
 
   const removeZone = (zone: string): void => {
     if (state.zones.length <= 1) {
-      showMessage('Keep at least one clock on the board.');
+      showMessage(copy.keepOne);
       return;
     }
     state.zones = state.zones.filter((item) => item !== zone);

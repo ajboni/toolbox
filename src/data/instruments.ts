@@ -6,14 +6,15 @@ export interface TuningString {
 export interface Instrument {
   slug: string;
   name: string;
+  nameEs: string;
   strings: TuningString[];
 }
 
 export const INSTRUMENTS: Instrument[] = [
-  { slug: 'chromatic', name: 'Any note', strings: [] },
+  { slug: 'chromatic', name: 'Any note', nameEs: 'Cualquier nota', strings: [] },
   {
     slug: 'guitar',
-    name: 'Guitar',
+    name: 'Guitar', nameEs: 'Guitarra',
     strings: [
       { label: 'E2', midi: 40 },
       { label: 'A2', midi: 45 },
@@ -25,7 +26,7 @@ export const INSTRUMENTS: Instrument[] = [
   },
   {
     slug: 'bass',
-    name: 'Bass',
+    name: 'Bass', nameEs: 'Bajo',
     strings: [
       { label: 'E1', midi: 28 },
       { label: 'A1', midi: 33 },
@@ -35,7 +36,7 @@ export const INSTRUMENTS: Instrument[] = [
   },
   {
     slug: 'ukulele',
-    name: 'Ukulele',
+    name: 'Ukulele', nameEs: 'Ukelele',
     strings: [
       { label: 'G4', midi: 67 },
       { label: 'C4', midi: 60 },
@@ -45,7 +46,7 @@ export const INSTRUMENTS: Instrument[] = [
   },
   {
     slug: 'violin',
-    name: 'Violin',
+    name: 'Violin', nameEs: 'Violín',
     strings: [
       { label: 'G3', midi: 55 },
       { label: 'D4', midi: 62 },
@@ -55,7 +56,7 @@ export const INSTRUMENTS: Instrument[] = [
   },
   {
     slug: 'cello',
-    name: 'Cello',
+    name: 'Cello', nameEs: 'Violonchelo',
     strings: [
       { label: 'C2', midi: 36 },
       { label: 'G2', midi: 43 },

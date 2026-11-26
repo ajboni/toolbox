@@ -1,12 +1,16 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { BASE64_WIDGET } from '../data/pages/base64';
 import { encodeBase64 } from '../lib/base64';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'sky' } = Astro.props;
+const { accent = 'sky', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = BASE64_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const defaultValue = 'hello world';
@@ -29,23 +33,23 @@ const buttonClass =
 >
   <div class="flex flex-wrap items-center gap-4">
     <label class="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-      <span>Direction</span>
+      <span>{copy.direction}</span>
       <select data-dir-select class={selectClass}>
-        <option value="encode">Encode</option>
-        <option value="decode">Decode</option>
+        <option value="encode">{copy.encode}</option>
+        <option value="decode">{copy.decode}</option>
       </select>
     </label>
     <label class="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
       <input type="checkbox" data-urlsafe-checkbox class="h-4 w-4" />
-      <span>URL-safe</span>
+      <span>{copy.urlSafe}</span>
     </label>
     <label
       data-wrap-field
       class="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400"
     >
-      <span>Wrap lines at</span>
+      <span>{copy.wrapLines}</span>
       <select data-wrap-select class={selectClass}>
-        <option value="0">None</option>
+        <option value="0">{copy.none}</option>
         <option value="64">64</option>
         <option value="76">76</option>
       </select>
@@ -55,7 +59,7 @@ const buttonClass =
   <div data-file-field class="mt-4">
     <div class="rounded-xl border border-dashed border-zinc-300 p-4 dark:border-zinc-700">
       <label class="flex flex-wrap items-center gap-3">
-        <span class={labelText}>Encode a file</span>
+        <span class={labelText}>{copy.encodeFile}</span>
         <input
           type="file"
           data-file-input
@@ -69,18 +73,18 @@ const buttonClass =
         hidden
         class="mt-2 text-xs font-medium text-zinc-500 underline hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
       >
-        Remove file and use text instead
+        {copy.removeFile}
       </button>
     </div>
   </div>
 
   <label data-text-field class="mt-4 flex flex-col gap-1">
-    <span data-input-label class={labelText}>Text to encode</span>
+    <span data-input-label class={labelText}>{copy.textToEncode}</span>
     <textarea data-text-input rows="4" spellcheck="false" class={textareaClass}>{defaultValue}</textarea>
   </label>
 
   <label class="mt-4 flex flex-col gap-1">
-    <span data-output-label class={labelText}>Base64 output</span>
+    <span data-output-label class={labelText}>{copy.base64Output}</span>
     <textarea readonly data-output rows="4" class:list={[textareaClass, accentColor]}>{initial}</textarea>
   </label>
 
@@ -89,16 +93,16 @@ const buttonClass =
   <div data-download-row hidden class="mt-4">
     <div class="flex flex-wrap items-end gap-3">
       <label class="flex min-w-48 flex-1 flex-col gap-1">
-        <span class={labelText}>File name</span>
+        <span class={labelText}>{copy.fileName}</span>
         <input type="text" data-filename value="decoded" class={inputClass} />
       </label>
-      <button type="button" data-download class={buttonClass}>Download</button>
+      <button type="button" data-download class={buttonClass}>{copy.download}</button>
     </div>
   </div>
 
   <div class="mt-6 flex flex-wrap justify-center gap-3">
-    <button type="button" data-copy="[data-output]" class={buttonClass}>Copy output</button>
-    <button type="button" data-share class={buttonClass}>Copy link</button>
+    <button type="button" data-copy="[data-output]" class={buttonClass}>{copy.copyOutput}</button>
+    <button type="button" data-share class={buttonClass}>{copy.copyLink}</button>
   </div>
 </div>
 

@@ -11,6 +11,7 @@ import {
   type ProportionTerm,
   type ProportionValues,
 } from './proportion';
+import type { Locale } from './i18n';
 import type { ParamSchema } from './urlState';
 
 export type PercentMode =
@@ -50,10 +51,58 @@ export interface PercentResult {
 
 const TERMS: ProportionTerm[] = ['a', 'b', 'c', 'x'];
 
-const INVALID: PercentResult = {
-  value: '–',
-  unit: '',
-  detail: 'Enter all values to see the result.',
+interface PercentText {
+  invalid: string;
+  wholeZero: string;
+  startZero: string;
+  divideZero: string;
+  increase: string;
+  decrease: string;
+  noChange: (from: string, to: string) => string;
+  change: (direction: string, percent: string, from: string, to: string) => string;
+  percentOf: (percent: string, value: string, result: string) => string;
+  whatPercent: (part: string, percent: string, whole: string) => string;
+  solved: (
+    a: string,
+    b: string,
+    c: string,
+    x: string,
+    unknown: string,
+  ) => string;
+}
+
+const TEXT: Record<Locale, PercentText> = {
+  en: {
+    invalid: 'Enter all values to see the result.',
+    wholeZero: 'The whole cannot be zero.',
+    startZero: 'The starting value cannot be zero.',
+    divideZero: 'Cannot divide by zero.',
+    increase: 'Increase',
+    decrease: 'Decrease',
+    noChange: (from, to) => `No change from ${from} to ${to}.`,
+    change: (direction, percent, from, to) =>
+      `${direction} of ${percent} from ${from} to ${to}.`,
+    percentOf: (percent, value, result) => `${percent} of ${value} is ${result}.`,
+    whatPercent: (part, percent, whole) => `${part} is ${percent} of ${whole}.`,
+    solved: (a, b, c, x, unknown) =>
+      `${a} / ${b} = ${c} / ${x}, solved for ${unknown}.`,
+  },
+  es: {
+    invalid: 'Ingresá todos los valores para ver el resultado.',
+    wholeZero: 'El total no puede ser cero.',
+    startZero: 'El valor inicial no puede ser cero.',
+    divideZero: 'No se puede dividir por cero.',
+    increase: 'Aumento',
+    decrease: 'Disminución',
+    noChange: (from, to) => `Sin cambios de ${from} a ${to}.`,
+    change: (direction, percent, from, to) =>
+      `${direction} de ${percent} de ${from} a ${to}.`,
+    percentOf: (percent, value, result) => `${percent} de ${value} es ${result}.`,
+    whatPercent: (part, percent, whole) =>
+      `${part} es ${percent} de ${whole}.`,
+    solved: (a, b, c, x, unknown) =>
+      `${a} / ${b} = ${c} / ${x}, despejado ${unknown}.`,
+  },
 };
 
 function asNumber(value: string | number | null | undefined): number | null {
@@ -63,64 +112,82 @@ function asNumber(value: string | number | null | undefined): number | null {
 export function renderPercent(
   mode: PercentMode,
   values: Record<string, string | number | null | undefined>,
+  locale: Locale = 'en',
 ): PercentResult {
+  const text = TEXT[locale] ?? TEXT.en;
+  const number = (value: number): string => formatNumber(value, 6, locale);
+  const percent = (value: number): string => formatPercent(value, 6, locale);
+
   switch (mode) {
     case 'percent-of': {
       const p = asNumber(values.p);
       const v = asNumber(values.v);
-      if (p == null || v == null) return INVALID;
+      if (p == null || v == null) {
+        return { value: '–', unit: '', detail: text.invalid };
+      }
       const result = percentOf(p, v);
       return {
-        value: formatNumber(result),
+        value: number(result),
         unit: '',
-        detail: `${formatPercent(p)} of ${formatNumber(v)} is ${formatNumber(result)}.`,
+        detail: text.percentOf(percent(p), number(v), number(result)),
       };
     }
     case 'what-percent': {
       const part = asNumber(values.part);
       const whole = asNumber(values.whole);
-      if (part == null || whole == null) return INVALID;
+      if (part == null || whole == null) {
+        return { value: '–', unit: '', detail: text.invalid };
+      }
       const result = whatPercent(part, whole);
       if (result == null) {
-        return { value: '–', unit: '', detail: 'The whole cannot be zero.' };
+        return { value: '–', unit: '', detail: text.wholeZero };
       }
       return {
-        value: formatNumber(result),
+        value: number(result),
         unit: '%',
-        detail: `${formatNumber(part)} is ${formatPercent(result)} of ${formatNumber(whole)}.`,
+        detail: text.whatPercent(number(part), percent(result), number(whole)),
       };
     }
     case 'change': {
       const from = asNumber(values.from);
       const to = asNumber(values.to);
-      if (from == null || to == null) return INVALID;
+      if (from == null || to == null) {
+        return { value: '–', unit: '', detail: text.invalid };
+      }
       const result = percentChange(from, to);
       if (result == null) {
-        return { value: '–', unit: '', detail: 'The starting value cannot be zero.' };
+        return { value: '–', unit: '', detail: text.startZero };
       }
       if (result === 0) {
         return {
           value: '0',
           unit: '%',
-          detail: `No change from ${formatNumber(from)} to ${formatNumber(to)}.`,
+          detail: text.noChange(number(from), number(to)),
         };
       }
       return {
-        value: formatNumber(result),
+        value: number(result),
         unit: '%',
-        detail: `${result > 0 ? 'Increase' : 'Decrease'} of ${formatPercent(Math.abs(result))} from ${formatNumber(from)} to ${formatNumber(to)}.`,
+        detail: text.change(
+          result > 0 ? text.increase : text.decrease,
+          percent(Math.abs(result)),
+          number(from),
+          number(to),
+        ),
       };
     }
     case 'add-subtract': {
       const v = asNumber(values.v);
       const p = asNumber(values.p);
-      if (v == null || p == null) return INVALID;
+      if (v == null || p == null) {
+        return { value: '–', unit: '', detail: text.invalid };
+      }
       const op = values.op === 'subtract' ? 'subtract' : 'add';
       const result = applyPercent(v, p, op);
       return {
-        value: formatNumber(result),
+        value: number(result),
         unit: '',
-        detail: `${formatNumber(v)} ${op === 'subtract' ? '−' : '+'} ${formatPercent(p)} = ${formatNumber(result)}.`,
+        detail: `${number(v)} ${op === 'subtract' ? '−' : '+'} ${percent(p)} = ${number(result)}.`,
       };
     }
     case 'rule-of-three': {
@@ -133,18 +200,24 @@ export function renderPercent(
       for (const term of TERMS) {
         if (term === unknown) continue;
         const value = asNumber(values[term]);
-        if (value == null) return INVALID;
+        if (value == null) return { value: '–', unit: '', detail: text.invalid };
         known[term] = value;
       }
       const result = solveProportion(known, unknown);
       if (result == null) {
-        return { value: '–', unit: '', detail: 'Cannot divide by zero.' };
+        return { value: '–', unit: '', detail: text.divideZero };
       }
       const resolved = { ...known, [unknown]: result } as Record<ProportionTerm, number>;
       return {
-        value: formatNumber(result),
+        value: number(result),
         unit: '',
-        detail: `${formatNumber(resolved.a)} / ${formatNumber(resolved.b)} = ${formatNumber(resolved.c)} / ${formatNumber(resolved.x)}, solved for ${unknown.toUpperCase()}.`,
+        detail: text.solved(
+          number(resolved.a),
+          number(resolved.b),
+          number(resolved.c),
+          number(resolved.x),
+          unknown.toUpperCase(),
+        ),
       };
     }
   }

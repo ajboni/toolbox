@@ -1,12 +1,16 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { JSON_WIDGET } from '../data/pages/textCode';
 import { formatJson } from '../lib/json';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'sky' } = Astro.props;
+const { accent = 'sky', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = JSON_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const defaultValue = `{
@@ -29,31 +33,31 @@ const selectClass =
 >
   <div class="flex flex-wrap items-center gap-4">
     <label class="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-      <span>Mode</span>
+      <span>{copy.mode}</span>
       <select data-mode-select class={selectClass}>
-        <option value="pretty">Pretty</option>
-        <option value="min">Minify</option>
+        <option value="pretty">{copy.pretty}</option>
+        <option value="min">{copy.minify}</option>
       </select>
     </label>
     <label
       data-indent-field
       class="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400"
     >
-      <span>Indent</span>
+      <span>{copy.indent}</span>
       <select data-indent-select class={selectClass}>
-        <option value="2">2 spaces</option>
-        <option value="4">4 spaces</option>
+        <option value="2">{copy.twoSpaces}</option>
+        <option value="4">{copy.fourSpaces}</option>
       </select>
     </label>
   </div>
 
   <div class="mt-4 grid gap-4" data-json-layout>
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Input</span>
+      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{copy.input}</span>
       <textarea data-json-input rows="8" spellcheck="false" class={textareaClass}>{defaultValue}</textarea>
     </label>
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Output</span>
+      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{copy.output}</span>
       <textarea
         readonly
         data-json-output
@@ -72,7 +76,7 @@ const selectClass =
       data-copy="[data-json-output]"
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy output
+      {copy.copyOutput}
     </button>
   </div>
 </div>

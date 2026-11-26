@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import PercentWidget from '../../../components/PercentWidget.astro';
+import { percentCopy } from '../../../data/pages/percent';
+
+const canonicalPath = '/es/math/rule-of-three/';
+const copy = percentCopy('rule-of-three', 'es');
+---
+
+<ToolPage copy={copy} canonicalPath={canonicalPath} category="math" locale="es">
+  <PercentWidget mode="rule-of-three" accent="emerald" locale="es" />
+</ToolPage>

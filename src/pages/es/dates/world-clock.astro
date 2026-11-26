@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import WorldClockWidget from '../../../components/WorldClockWidget.astro';
+import { WORLD_CLOCK_COPY } from '../../../data/pages/worldClock';
+
+const canonicalPath = '/es/dates/world-clock/';
+---
+
+<ToolPage copy={WORLD_CLOCK_COPY.es} canonicalPath={canonicalPath} category="dates" locale="es">
+  <WorldClockWidget locale="es" />
+</ToolPage>

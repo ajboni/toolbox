@@ -1,5 +1,7 @@
 import { readStoredState, writeStoredState } from '../lib/persistedState';
 import { formatJson, minifyJson } from '../lib/json';
+import { JSON_WIDGET } from '../data/pages/textCode';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { wireCopy } from './ui';
 
@@ -8,6 +10,10 @@ const CONTENT_KEY = 'json:content';
 const schema = { in: 'string', mode: 'string', indent: 'number' } as const;
 const STATUS_BASE = 'mt-2 text-xs text-zinc-500 dark:text-zinc-500';
 const STATUS_ERROR = 'mt-2 text-xs text-rose-600 dark:text-rose-400';
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = JSON_WIDGET[locale];
 
 function initRoot(root: HTMLElement): void {
   const input = root.querySelector<HTMLTextAreaElement>('[data-json-input]');
@@ -35,7 +41,7 @@ function initRoot(root: HTMLElement): void {
     output.value = result.output;
 
     if (statusEl) {
-      statusEl.textContent = result.ok ? '' : `Invalid JSON: ${result.error}`;
+      statusEl.textContent = result.ok ? '' : `${copy.invalidPrefix}${result.error}`;
       statusEl.className = result.ok ? STATUS_BASE : STATUS_ERROR;
     }
   };

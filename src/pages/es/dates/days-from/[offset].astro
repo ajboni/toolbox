@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import OffsetPage from '../../../../components/OffsetPage.astro';
+import { OFFSETS, type Offset } from '../../../../data/offsets';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  OFFSETS.filter((offset) => offset.es).map((offset) => ({
+    params: { offset: offset.slug },
+    props: { offset },
+  }));
+
+interface Props {
+  offset: Offset;
+}
+
+const { offset } = Astro.props;
+---
+
+<OffsetPage offset={offset} locale="es" />

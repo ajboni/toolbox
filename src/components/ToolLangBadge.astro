@@ -1,0 +1,23 @@
+---
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  lang?: Locale;
+  class?: string;
+}
+
+const { lang, class: className = '' } = Astro.props;
+---
+
+{
+  lang && (
+    <span
+      class:list={[
+        'inline-block rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400 dark:border-zinc-700 dark:text-zinc-500',
+        className,
+      ]}
+    >
+      {lang}
+    </span>
+  )
+}

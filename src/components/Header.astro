@@ -1,32 +1,41 @@
 ---
 import BrandLogo from './BrandLogo.astro';
 import FullscreenIcon from './FullscreenIcon.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
 import { SITE } from '../data/site';
-import { localeFromPath, ui, type Locale } from '../lib/i18n';
+import { localeFromPath, searchPath, ui, type Locale } from '../lib/i18n';
 
 interface Props {
   focusable?: boolean;
   locale?: Locale;
+  alternates?: Partial<Record<Locale, string>>;
 }
 
-const { focusable = false, locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const {
+  focusable = false,
+  locale = localeFromPath(Astro.url.pathname),
+  alternates = {},
+} = Astro.props;
 const copy = ui(locale);
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/es/';
 const homeHref = locale === 'es' ? '/es/' : '/';
-const searchHref = '/search/';
+const searchHref = searchPath(locale);
 ---
 
 <header
   class="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-zinc-200 bg-white/90 px-4 py-2 backdrop-blur sm:px-8 sm:py-3 lg:hidden dark:border-zinc-800 dark:bg-zinc-950/90"
 >
-  <a
-    href={homeHref}
-    aria-current={isHome ? 'page' : undefined}
-    class="flex items-center gap-2 text-base font-semibold tracking-tight hover:opacity-80"
-  >
-    <BrandLogo size="sm" />
-    {SITE.name}
-  </a>
+  <div class="flex items-center gap-1">
+    <a
+      href={homeHref}
+      aria-current={isHome ? 'page' : undefined}
+      class="flex items-center gap-2 text-base font-semibold tracking-tight hover:opacity-80"
+    >
+      <BrandLogo size="sm" />
+      {SITE.name}
+    </a>
+    <LanguageSwitch locale={locale} alternates={alternates} />
+  </div>
   <div class="flex items-center gap-2">
     {
       focusable && (

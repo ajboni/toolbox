@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from './i18n';
+
 export interface SubnetInfo {
   prefix: number;
   input: string;
@@ -58,45 +60,91 @@ function popcount(value: number): number {
   return count;
 }
 
-function parsePrefix(raw: string): { prefix: number } | { error: string } {
+function parsePrefix(raw: string, locale: Locale): { prefix: number } | { error: string } {
   if (raw.includes('.')) {
     const mask = ipToInt(raw);
-    if (mask === null) return { error: 'The netmask must look like 255.255.255.0.' };
+    if (mask === null) {
+      return {
+        error:
+          locale === 'es'
+            ? 'La máscara de red debe verse como 255.255.255.0.'
+            : 'The netmask must look like 255.255.255.0.',
+      };
+    }
     const prefix = popcount(mask);
     if (maskForPrefix(prefix) !== mask) {
-      return { error: 'The netmask must be a contiguous block of ones.' };
+      return {
+        error:
+          locale === 'es'
+            ? 'La máscara de red debe ser un bloque contiguo de unos.'
+            : 'The netmask must be a contiguous block of ones.',
+      };
     }
     return { prefix };
   }
-  if (!/^\d{1,2}$/.test(raw)) return { error: 'The prefix must be a number from 0 to 32.' };
+  if (!/^\d{1,2}$/.test(raw)) {
+    return {
+      error:
+        locale === 'es'
+          ? 'El prefijo debe ser un número de 0 a 32.'
+          : 'The prefix must be a number from 0 to 32.',
+    };
+  }
   const prefix = Number(raw);
-  if (prefix < 0 || prefix > 32) return { error: 'The prefix must be between 0 and 32.' };
+  if (prefix < 0 || prefix > 32) {
+    return {
+      error:
+        locale === 'es'
+          ? 'El prefijo debe estar entre 0 y 32.'
+          : 'The prefix must be between 0 and 32.',
+    };
+  }
   return { prefix };
 }
 
-export function parseCidr(input: string): ParsedCidr | { error: string } {
+export function parseCidr(
+  input: string,
+  locale: Locale = DEFAULT_LOCALE,
+): ParsedCidr | { error: string } {
   const trimmed = input.trim().replace(/\s+/g, ' ');
-  if (trimmed === '') return { error: 'Enter an address such as 192.168.1.0/24.' };
+  if (trimmed === '') {
+    return {
+      error:
+        locale === 'es'
+          ? 'Ingresá una dirección como 192.168.1.0/24.'
+          : 'Enter an address such as 192.168.1.0/24.',
+    };
+  }
 
   const [ipPart, prefixPart] = trimmed.split('/');
   if (ipPart === undefined || ipPart === '') {
-    return { error: 'Enter an IPv4 address before the slash.' };
+    return {
+      error:
+        locale === 'es'
+          ? 'Ingresá una dirección IPv4 antes de la barra.'
+          : 'Enter an IPv4 address before the slash.',
+    };
   }
   const address = ipToInt(ipPart);
   if (address === null) {
-    return { error: `${ipPart} is not a valid IPv4 address.` };
+    return {
+      error:
+        locale === 'es'
+          ? `${ipPart} no es una dirección IPv4 válida.`
+          : `${ipPart} is not a valid IPv4 address.`,
+    };
   }
 
   if (prefixPart === undefined) {
     return { address, prefix: 32 };
   }
-  const parsed = parsePrefix(prefixPart);
+  const parsed = parsePrefix(prefixPart, locale);
   if ('error' in parsed) return parsed;
   return { address, prefix: parsed.prefix };
 }
 
-export function subnetInfo(input: string): SubnetResult {
-  const parsed = parseCidr(input);
+export function subnetInfo(input: string, locale: Locale = DEFAULT_LOCALE): SubnetResult {
+  const parsed = parseCidr(input, locale);
   if ('error' in parsed) return { ok: false, error: parsed.error };
 
   const { address, prefix } = parsed;

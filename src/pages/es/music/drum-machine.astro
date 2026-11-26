@@ -1,0 +1,20 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import DrumMachineWidget from '../../../components/DrumMachineWidget.astro';
+import { DRUM_MACHINE_COPY } from '../../../data/pages/drumMachine';
+
+const canonicalPath = '/es/music/drum-machine/';
+---
+
+<ToolPage
+  copy={DRUM_MACHINE_COPY.es}
+  canonicalPath={canonicalPath}
+  category="music"
+  locale="es"
+  wide
+  focusFill
+>
+  <div lang="en">
+    <DrumMachineWidget />
+  </div>
+</ToolPage>

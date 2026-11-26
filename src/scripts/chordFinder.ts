@@ -6,8 +6,15 @@ import {
 } from '../lib/music/view';
 import { createPlayer, notesMidi } from '../lib/music/audio';
 import { paintMusicPanel } from './musicPanel';
+import { CHORD_FINDER_WIDGET } from '../data/pages/chordFinder';
+import { DEFAULT_LOCALE, isLocale, ui } from '../lib/i18n';
 
 type State = Record<string, string | number>;
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = CHORD_FINDER_WIDGET[locale];
+const labels = ui(locale);
 
 function initWidget(root: HTMLElement): void {
   const panel = root.querySelector<HTMLElement>('[data-music-panel]');
@@ -39,7 +46,7 @@ function initWidget(root: HTMLElement): void {
 
   const setPlaying = (value: boolean): void => {
     if (!playBtn) return;
-    playBtn.textContent = value ? 'Stop' : 'Play scale';
+    playBtn.textContent = value ? copy.stop : copy.play;
     playBtn.setAttribute('aria-pressed', value ? 'true' : 'false');
   };
 
@@ -71,13 +78,13 @@ function initWidget(root: HTMLElement): void {
 
   const paint = (): void => {
     const values = readValues();
-    if (panel) paintMusicPanel(panel, renderScaleChords(values));
+    if (panel) paintMusicPanel(panel, renderScaleChords(values, locale));
     writeUrlState(SCALE_CHORD_SCHEMA, values, { defaults: SCALE_CHORD_DEFAULTS });
   };
 
   const playScale = (): void => {
     if (!player) return;
-    const view = renderScaleChords(readValues());
+    const view = renderScaleChords(readValues(), locale);
     clearPlaying();
     setPlaying(true);
     player.playSequence(notesMidi(view.notes), {
@@ -125,7 +132,7 @@ function initWidget(root: HTMLElement): void {
         stopAudio();
         return;
       }
-      const view = renderScaleChords(readValues());
+      const view = renderScaleChords(readValues(), locale);
       const chord = view.chords[index];
       if (!chord) return;
       clearPlaying();
@@ -139,7 +146,7 @@ function initWidget(root: HTMLElement): void {
   notePills().forEach((pill, index) => {
     if (!player || !(pill instanceof HTMLButtonElement)) return;
     pill.addEventListener('click', () => {
-      const view = renderScaleChords(readValues());
+      const view = renderScaleChords(readValues(), locale);
       const note = view.notes[index];
       if (!note) return;
       const [midi] = notesMidi([note]);
@@ -157,9 +164,9 @@ function initWidget(root: HTMLElement): void {
       const original = shareBtn.textContent;
       try {
         await navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = 'Link copied';
+        shareBtn.textContent = labels.linkCopied;
       } catch {
-        shareBtn.textContent = 'Copy failed';
+        shareBtn.textContent = labels.copyFailed;
       }
       window.setTimeout(() => {
         shareBtn.textContent = original;
@@ -170,7 +177,7 @@ function initWidget(root: HTMLElement): void {
   window.addEventListener('popstate', () => {
     stopAudio();
     applyState(readUrlState(SCALE_CHORD_SCHEMA));
-    if (panel) paintMusicPanel(panel, renderScaleChords(readValues()));
+    if (panel) paintMusicPanel(panel, renderScaleChords(readValues(), locale));
   });
 
   document.addEventListener('visibilitychange', () => {

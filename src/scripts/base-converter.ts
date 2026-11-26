@@ -1,5 +1,6 @@
 import { COMMON_BASES, convertBase } from '../lib/base';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { wireShare } from './ui';
 
 const schema = { v: 'string', from: 'number' } as const;
 const defaults = { v: '255', from: 10 };
@@ -8,7 +9,6 @@ const BASES = [...COMMON_BASES];
 function initRoot(root: HTMLElement): void {
   const valueInput = root.querySelector<HTMLInputElement>('[data-value-input]');
   const fromSelect = root.querySelector<HTMLSelectElement>('[data-from-select]');
-  const shareBtn = root.querySelector<HTMLButtonElement>('[data-share]');
   if (!valueInput || !fromSelect) return;
 
   const outEls: Record<number, HTMLElement | null> = {};
@@ -51,20 +51,7 @@ function initRoot(root: HTMLElement): void {
   valueInput.addEventListener('input', update);
   fromSelect.addEventListener('change', update);
 
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      const original = shareBtn.textContent;
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = 'Link copied';
-      } catch {
-        shareBtn.textContent = 'Copy failed';
-      }
-      window.setTimeout(() => {
-        shareBtn.textContent = original;
-      }, 1500);
-    });
-  }
+  wireShare(root);
 
   window.addEventListener('popstate', () => {
     applyState();

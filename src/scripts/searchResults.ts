@@ -57,6 +57,15 @@ function option(entry: RankedItem, variant: ResultsVariant): HTMLAnchorElement {
     variant === 'palette' ? 'block text-sm font-medium' : 'block text-base font-semibold',
   );
   appendHighlighted(title, item.title, entry.titleRanges);
+  if (item.lang) {
+    title.append(
+      element(
+        'span',
+        'ml-1.5 inline-block rounded border border-zinc-200 px-1.5 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-zinc-400 dark:border-zinc-700 dark:text-zinc-500',
+        item.lang,
+      ),
+    );
+  }
 
   const description = element(
     'span',

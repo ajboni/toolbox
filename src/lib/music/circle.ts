@@ -51,9 +51,17 @@ export function keySignatureSymbol(accidentals: number): string {
   return `${Math.abs(accidentals)}${symbol}`;
 }
 
-export function keySignatureLabel(accidentals: number): string {
-  if (accidentals === 0) return 'no accidentals';
+export function keySignatureLabel(
+  accidentals: number,
+  locale: 'en' | 'es' = 'en',
+): string {
+  if (accidentals === 0) {
+    return locale === 'es' ? 'sin alteraciones' : 'no accidentals';
+  }
   const count = Math.abs(accidentals);
+  if (locale === 'es') {
+    return `${count} ${accidentals > 0 ? (count === 1 ? 'sostenido' : 'sostenidos') : count === 1 ? 'bemol' : 'bemoles'}`;
+  }
   return `${count} ${accidentals > 0 ? 'sharp' : 'flat'}${count === 1 ? '' : 's'}`;
 }
 

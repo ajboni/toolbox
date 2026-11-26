@@ -1,18 +1,32 @@
 ---
 import { CATEGORIES, accentClasses } from '../data/site';
 import { toolsInCategory } from '../data/tools';
+import { categoryPath, ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui(locale);
 ---
 
 <section class="mt-10">
-  <h2 class="sr-only">Categories</h2>
+  <h2 class="sr-only">{copy.categories}</h2>
   <div class="grid gap-4 sm:grid-cols-2">
     {
       CATEGORIES.map((category) => {
         const accent = accentClasses(category.accent);
         const count = toolsInCategory(category.slug).length;
+        const translated = locale === 'es' && Boolean(category.es);
+        const text = translated ? category.es! : category;
+        const href = translated ? categoryPath(category.slug, locale) : `/${category.slug}/`;
+        const linkLang = locale === 'es' && !category.es ? 'en' : undefined;
         return (
           <a
-            href={`/${category.slug}/`}
+            href={href}
+            lang={linkLang}
+            hreflang={linkLang}
             class:list={[
               'group rounded-xl border border-zinc-200 p-5 transition hover:shadow-sm dark:border-zinc-800',
               accent.borderHover,
@@ -21,13 +35,20 @@ import { toolsInCategory } from '../data/tools';
             <div class="flex items-baseline justify-between gap-3">
               <h3 class="flex items-center gap-2 text-base font-semibold">
                 <span class:list={['h-2 w-2 rounded-full', accent.bg]} aria-hidden="true" />
-                {category.name}
+                {text.name}
+                {
+                  linkLang && (
+                    <span class="rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400 dark:border-zinc-700 dark:text-zinc-500">
+                      {linkLang}
+                    </span>
+                  )
+                }
               </h3>
               <span class="shrink-0 text-xs text-zinc-400 dark:text-zinc-500">
-                {count} {count === 1 ? 'tool' : 'tools'}
+                {copy.toolCount(count)}
               </span>
             </div>
-            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{category.description}</p>
+            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{text.description}</p>
           </a>
         );
       })

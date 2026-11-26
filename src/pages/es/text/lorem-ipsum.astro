@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import LoremWidget from '../../../components/LoremWidget.astro';
+import { LOREM_COPY } from '../../../data/pages/textBasics';
+
+const canonicalPath = '/es/text/lorem-ipsum/';
+---
+
+<ToolPage copy={LOREM_COPY.es} canonicalPath={canonicalPath} category="text" locale="es">
+  <LoremWidget accent="sky" locale="es" />
+</ToolPage>

@@ -53,6 +53,25 @@ describe('resolveChangelog', () => {
     expect(entry.tools.map((item) => item.path)).toEqual(['/a/']);
   });
 
+  it('keeps Spanish notes aligned with the English ones', () => {
+    const entries = [
+      { date: '2026-11-04', notes: ['One', 'Two'], notesEs: ['Uno', 'Dos'] },
+    ];
+
+    const [entry] = resolveChangelog(entries, TOOLS);
+
+    expect(entry.notesEs).toEqual(['Uno', 'Dos']);
+  });
+
+  it('drops Spanish notes when the count does not match', () => {
+    const entries = [{ date: '2026-11-04', notes: ['One', 'Two'], notesEs: ['Uno'] }];
+
+    const [entry] = resolveChangelog(entries, TOOLS);
+
+    expect(entry.notes).toEqual(['One', 'Two']);
+    expect(entry.notesEs).toEqual([]);
+  });
+
   it('drops invalid dates and unknown tools', () => {
     const entries = [
       { date: 'soon', notes: ['Nope'] },
@@ -79,6 +98,10 @@ describe('resolveChangelog', () => {
 describe('formatChangelogDate', () => {
   it('formats a date in UTC', () => {
     expect(formatChangelogDate('2026-11-04')).toBe('November 4, 2026');
+  });
+
+  it('formats a date in the page locale', () => {
+    expect(formatChangelogDate('2026-11-04', 'es')).toBe('4 de noviembre de 2026');
   });
 
   it('returns invalid input unchanged', () => {

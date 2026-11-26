@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_NAMES,
+  DEFAULT_NAMES_ES,
   awardPoint,
   createClock,
   createMatch,
   createScore,
   currentServer,
+  defaultNames,
   displayName,
   elapsedFor,
   formatElapsed,
@@ -310,5 +312,39 @@ describe('names', () => {
     expect(displayName('', 0)).toBe('Team 1');
     expect(displayName('  Ana  ', 0)).toBe('Ana');
     expect(displayName(undefined, 1)).toBe('Team 2');
+  });
+});
+
+describe('Spanish copy', () => {
+  it('uses localized default names', () => {
+    expect(defaultNames('es')).toEqual(['Equipo 1', 'Equipo 2']);
+    expect(displayName('', 0, 'es')).toBe('Equipo 1');
+    expect(displayName('Team 1', 0, 'es')).toBe('Equipo 1');
+    expect(createMatch(undefined, 0, 'es').names).toEqual(['Equipo 1', 'Equipo 2']);
+  });
+
+  it('localizes the score status', () => {
+    let deuce = createScore(advantage, 0);
+    for (let point = 0; point < 3; point += 1) {
+      deuce = awardPoint(deuce, 0);
+      deuce = awardPoint(deuce, 1);
+    }
+    expect(scoreStatus(deuce, DEFAULT_NAMES_ES, 'es')).toBe('Iguales');
+    expect(scoreStatus(awardPoint(deuce, 0), DEFAULT_NAMES_ES, 'es')).toBe(
+      'Ventaja Equipo 1',
+    );
+
+    let goldenPoint = createScore(golden, 0);
+    for (let point = 0; point < 3; point += 1) {
+      goldenPoint = awardPoint(goldenPoint, 0);
+      goldenPoint = awardPoint(goldenPoint, 1);
+    }
+    expect(scoreStatus(goldenPoint, DEFAULT_NAMES_ES, 'es')).toBe('Punto de oro');
+  });
+
+  it('localizes the match summary', () => {
+    const score = createScore(golden, 0);
+    const summary = matchSummary(score, ['Ana', 'Bea'], 65_000, 'es');
+    expect(summary).toContain('Tiempo de partido 01:05');
   });
 });

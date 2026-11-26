@@ -6,11 +6,17 @@ import {
   type SeparatorMode,
 } from '../lib/listCompare';
 import { readStoredState, writeStoredState } from '../lib/persistedState';
+import { LIST_COMPARE_WIDGET } from '../data/pages/listCompare';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { downloadText } from './download';
 import { wireCopy } from './ui';
 
 const CONTENT_KEY = 'list-compare:content';
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = LIST_COMPARE_WIDGET[locale];
 
 const schema = {
   a: 'string',
@@ -82,13 +88,17 @@ function initRoot(root: HTMLElement): void {
     if (countBoth) countBoth.textContent = String(latest.both.length);
     if (countOnlyB) countOnlyB.textContent = String(latest.onlyB.length);
 
-    if (summary) summary.textContent = describeComparison(latest);
+    if (summary) summary.textContent = describeComparison(latest, locale);
 
     if (vennOnlyA) vennOnlyA.textContent = String(latest.onlyA.length);
     if (vennBoth) vennBoth.textContent = String(latest.both.length);
     if (vennOnlyB) vennOnlyB.textContent = String(latest.onlyB.length);
     if (vennDesc) {
-      vennDesc.textContent = `${latest.onlyA.length} only in A, ${latest.both.length} in both, ${latest.onlyB.length} only in B`;
+      vennDesc.textContent = copy.vennDesc(
+        latest.onlyA.length,
+        latest.both.length,
+        latest.onlyB.length,
+      );
     }
   };
 
@@ -151,7 +161,7 @@ function initRoot(root: HTMLElement): void {
   sepSelect.addEventListener('change', update);
 
   downloadButton?.addEventListener('click', () => {
-    downloadText('list-compare.txt', comparisonText(latest, countsBox.checked));
+    downloadText('list-compare.txt', comparisonText(latest, countsBox.checked, locale));
   });
 
   window.addEventListener('popstate', () => {

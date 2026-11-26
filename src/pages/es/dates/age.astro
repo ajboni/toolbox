@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import AgeWidget from '../../../components/AgeWidget.astro';
+import { AGE_COPY } from '../../../data/pages/age';
+
+const canonicalPath = '/es/dates/age/';
+---
+
+<ToolPage copy={AGE_COPY.es} canonicalPath={canonicalPath} category="dates" locale="es">
+  <AgeWidget accent="violet" locale="es" />
+</ToolPage>

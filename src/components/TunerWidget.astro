@@ -6,7 +6,15 @@ import {
   MIN_REFERENCE,
 } from '../data/instruments';
 import { DEFAULT_REFERENCE } from '../lib/music/pitch';
+import { TUNER_WIDGET } from '../data/pages/tuner';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = TUNER_WIDGET[locale];
 const instrument = INSTRUMENTS.find((item) => item.slug === DEFAULT_INSTRUMENT)!;
 
 const chipClass =
@@ -29,7 +37,7 @@ const ticks = [-50, -25, 0, 25, 50];
   class="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50 sm:p-6"
 >
   <div class="text-center">
-    <p class={labelClass}>Detected note</p>
+    <p class={labelClass}>{copy.detectedNote}</p>
     <div class="mt-1 flex min-h-20 items-center justify-center gap-3">
       <p
         data-out="note"
@@ -43,7 +51,7 @@ const ticks = [-50, -25, 0, 25, 50];
       data-out="cents"
       class="mt-1 text-lg font-semibold tabular-nums text-zinc-500 dark:text-zinc-400"
     >
-      Play a note
+      {copy.playNote}
     </p>
     <p data-out="detail" class="mt-1 text-xs tabular-nums text-zinc-400 dark:text-zinc-500">
       &nbsp;
@@ -111,16 +119,16 @@ const ticks = [-50, -25, 0, 25, 50];
       data-start
       class="inline-flex h-10 items-center justify-center rounded-full bg-fuchsia-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 dark:bg-fuchsia-500"
     >
-      Start listening
+      {copy.startListening}
     </button>
     <p data-out="status" class="min-h-5 text-center text-xs text-zinc-500 dark:text-zinc-400">
-      The microphone is only used while the tuner is running.
+      {copy.idleStatus}
     </p>
   </div>
 
   <div class="mt-6 grid gap-5 sm:grid-cols-2">
     <div>
-      <p class={labelClass}>Instrument</p>
+      <p class={labelClass}>{copy.instrument}</p>
       <div class="mt-2 flex flex-wrap gap-1.5" data-instruments>
         {
           INSTRUMENTS.map((item) => (
@@ -130,7 +138,7 @@ const ticks = [-50, -25, 0, 25, 50];
               data-active={item.slug === DEFAULT_INSTRUMENT ? '1' : undefined}
               class:list={[chipClass, activeChipClass]}
             >
-              {item.name}
+              {locale === 'es' ? item.nameEs : item.name}
             </button>
           ))
         }
@@ -138,12 +146,12 @@ const ticks = [-50, -25, 0, 25, 50];
     </div>
 
     <div>
-      <p class={labelClass}>Reference pitch</p>
+      <p class={labelClass}>{copy.reference}</p>
       <div class="mt-2 flex items-center gap-3">
         <button
           type="button"
           data-ref-step="-1"
-          aria-label="Lower the reference pitch by one hertz"
+          aria-label={copy.lowerRef}
           class={stepButtonClass}
         >
           −
@@ -154,7 +162,7 @@ const ticks = [-50, -25, 0, 25, 50];
         <button
           type="button"
           data-ref-step="1"
-          aria-label="Raise the reference pitch by one hertz"
+          aria-label={copy.raiseRef}
           class={stepButtonClass}
         >
           +
@@ -167,17 +175,17 @@ const ticks = [-50, -25, 0, 25, 50];
         step="1"
         value={DEFAULT_REFERENCE}
         data-ref-range
-        aria-label="A4 reference pitch in hertz"
+        aria-label={copy.refAria}
         class="mt-2 w-full accent-fuchsia-600 dark:accent-fuchsia-400"
       />
-      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">A4 tuning reference</p>
+      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{copy.refNote}</p>
     </div>
   </div>
 
   <div data-strings-wrap class="mt-5">
-    <p class={labelClass}>Strings</p>
+    <p class={labelClass}>{copy.strings}</p>
     <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-      Tap a string to hear its target note.
+      {copy.tapString}
     </p>
     <div class="mt-2 flex flex-wrap gap-1.5" data-strings>
       {
@@ -200,11 +208,10 @@ const ticks = [-50, -25, 0, 25, 50];
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
     <p class="max-w-md text-center text-xs text-zinc-500 dark:text-zinc-400">
-      Audio is analysed locally with the Web Audio API. Nothing is recorded and
-      nothing leaves your browser.
+      {copy.privacy}
     </p>
   </div>
 </div>

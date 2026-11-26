@@ -1,12 +1,16 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { UUID_WIDGET } from '../data/pages/uuid';
 import { generateUuids } from '../lib/id';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'sky' } = Astro.props;
+const { accent = 'sky', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = UUID_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const initial = generateUuids(5).join('\n');
@@ -21,19 +25,19 @@ const inputClass =
 >
   <div class="flex flex-wrap items-end gap-4">
     <label class="flex flex-col gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-      <span>How many</span>
+      <span>{copy.howMany}</span>
       <input type="number" min="1" max="1000" step="1" data-count-input value="5" class={inputClass} />
     </label>
     <label class="flex items-center gap-2 pb-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
       <input type="checkbox" data-upper-checkbox class="h-4 w-4" />
-      <span>Uppercase</span>
+      <span>{copy.uppercase}</span>
     </label>
     <button
       type="button"
       data-generate
       class="mb-0.5 rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
     >
-      Generate
+      {copy.generate}
     </button>
   </div>
 
@@ -47,10 +51,10 @@ const inputClass =
 
   <div class="mt-6 flex flex-wrap justify-center gap-3">
     <button type="button" data-copy="[data-output]" class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500">
-      Copy all
+      {copy.copyAll}
     </button>
     <button type="button" data-share class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500">
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

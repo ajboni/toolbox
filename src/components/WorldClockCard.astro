@@ -1,11 +1,15 @@
 ---
 import { zoneLabel } from '../lib/timezoneClocks';
+import { WORLD_CLOCK_WIDGET } from '../data/pages/worldClock';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   zone?: string;
+  locale?: Locale;
 }
 
-const { zone = '' } = Astro.props;
+const { zone = '', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = WORLD_CLOCK_WIDGET[locale];
 const label = zone ? zoneLabel(zone) : '';
 const ticks = Array.from({ length: 12 }, (_, index) => index * 30);
 ---
@@ -36,7 +40,7 @@ const ticks = Array.from({ length: 12 }, (_, index) => index * 30);
     <button
       type="button"
       data-remove
-      aria-label="Remove clock"
+      aria-label={copy.removeClock}
       class="-mr-1 -mt-1 rounded-lg px-2 py-0.5 text-lg leading-none text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
     >
       ×

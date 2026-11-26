@@ -215,6 +215,14 @@ export function clearLane(pattern: Pattern, lane: Lane): Pattern {
   return { ...pattern, cells };
 }
 
+export function clearPattern(pattern: Pattern): Pattern {
+  const cells = {} as Record<Lane, Cell[]>;
+  for (const lane of LANES) {
+    cells[lane] = Array.from({ length: pattern.steps }, emptyCell);
+  }
+  return { ...pattern, cells };
+}
+
 export function toggleFlag(pattern: Pattern, lane: Lane, field: 'mute' | 'solo'): Pattern {
   const track = pattern.tracks[lane];
   return { ...pattern, tracks: { ...pattern.tracks, [lane]: { ...track, [field]: !track[field] } } };
@@ -555,23 +563,60 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
+const RANDOM_HIT_CHANCE: Record<Lane, number> = {
+  kick: 0.14,
+  snare: 0.14,
+  rim: 0.08,
+  clap: 0.1,
+  cowbell: 0.06,
+  chh: 0.12,
+  ohh: 0.08,
+  crash: 0.04,
+  ride: 0.06,
+  ltom: 0.06,
+  mtom: 0.06,
+  htom: 0.06,
+  shaker: 0.12,
+};
+
 export function randomPattern(pattern: Pattern, style: string, seed = Date.now()): Pattern {
   const preset = PRESETS.find((item) => item.id === style) ?? PRESETS[0];
   const random = seededRandom(seed);
   let next = applyPreset(pattern, preset);
 
-  for (const lane of (['kick', 'snare', 'clap', 'chh'] as Lane[])) {
+  for (const lane of LANES) {
+    const chance = RANDOM_HIT_CHANCE[lane];
     for (let step = 0; step < next.steps; step += 1) {
-      if (random() > 0.88) next = toggleCell(next, lane, step);
+      if (random() < chance) next = toggleCell(next, lane, step);
     }
   }
 
-  for (let step = 0; step < next.steps; step += 2) {
-    if (random() > 0.75) next = setCell(next, 'chh', step, { accent: true });
+  if (random() > 0.65) {
+    next = setCell(next, 'crash', 0, { on: true, accent: true });
   }
 
-  for (let step = 0; step < next.steps; step += 1) {
-    if (random() > 0.93) next = setCell(next, 'kick', step, { ratchet: 2 });
+  if (random() > 0.5) {
+    const fillLanes: Lane[] = ['snare', 'ltom', 'mtom', 'htom'];
+    for (let step = Math.max(0, next.steps - 4); step < next.steps; step += 1) {
+      if (random() < 0.5) {
+        const lane = fillLanes[Math.floor(random() * fillLanes.length)];
+        next = setCell(next, lane, step, { on: true });
+      }
+    }
+  }
+
+  for (const lane of LANES) {
+    for (let step = 0; step < next.steps; step += 1) {
+      if (!next.cells[lane][step].on) continue;
+      if (random() > 0.9) next = setCell(next, lane, step, { accent: true });
+    }
+  }
+
+  for (const lane of ['kick', 'chh'] as Lane[]) {
+    for (let step = 0; step < next.steps; step += 1) {
+      if (!next.cells[lane][step].on) continue;
+      if (random() > 0.92) next = setCell(next, lane, step, { ratchet: 2 });
+    }
   }
 
   return next;

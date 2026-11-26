@@ -127,11 +127,11 @@ export const DRAWING_WORDS: Record<Locale, DrawingWordsCopy> = {
     crumb: 'Generador de Palabras para Dibujar',
     heading: 'Dibújalo, no lo digas',
     intro:
-      'Una palabra por vez, un reloj y dos equipos. Elige el nivel, mira la palabra y deja el teléfono boca arriba con un reloj grande mientras tu equipo adivina. Cada palabra acertada es un punto; cuando suena la alarma, se pasa el lápiz.',
+      'Una palabra por vez, un reloj y dos equipos. Elegí el nivel, mirá la palabra y dejá el teléfono boca arriba con un reloj grande mientras tu equipo adivina. Cada palabra acertada es un punto; cuando suena la alarma, se pasa el lápiz.',
     howTitle: 'Cómo funciona',
     how: [
-      'Elige un nivel y una duración, y pulsa Arrancar. Aparece una palabra y quien dibuja la lee antes de que arranque el reloj, así el teléfono puede quedar boca arriba sobre la mesa.',
-      'Pulsa Arrancar reloj: la palabra se oculta, el reloj grande empieza a correr y la pantalla se queda despierta. Pulsa Acertada cuando el equipo acierta: el punto va para el equipo del turno, el reloj se pausa, sale la palabra siguiente y retomás desde donde ibas. Pasar cambia la palabra sin sumar.',
+      'Elegí un nivel y una duración, y apretá Arrancar. Aparece una palabra y quien dibuja la lee antes de que arranque el reloj, así el teléfono puede quedar boca arriba sobre la mesa.',
+      'Apretá Arrancar reloj: la palabra se oculta, el reloj grande empieza a correr y la pantalla se queda despierta. Apretá Acertada cuando el equipo acierta: el punto va para el equipo del turno, el reloj se pausa, sale la palabra siguiente y retomás desde donde ibas. Pasar cambia la palabra sin sumar.',
       'Cuando suena la alarma, se pasa el lápiz. Siguiente ronda cambia de equipo, reparte palabra nueva y reinicia el reloj. El sonido se puede silenciar; el destello rojo se mantiene.',
     ],
     levelsTitle: 'Tres niveles',
@@ -153,7 +153,7 @@ export const DRAWING_WORDS: Record<Locale, DrawingWordsCopy> = {
     rules: [
       'Nada de letras, números ni palabras en el dibujo.',
       'Sin gestos y sin hablar: el lápiz hace todo el trabajo.',
-      '¿Se trabó? Pulsa Pasar. La palabra vuelve al mazo y nadie suma.',
+      '¿Se trabó? Apretá Pasar. La palabra vuelve al mazo y nadie suma.',
       'Acuerden un puntaje antes de empezar. Diez puntos es una partida corta; veinte llenan una sobremesa.',
     ],
     widget: {
@@ -166,7 +166,7 @@ export const DRAWING_WORDS: Record<Locale, DrawingWordsCopy> = {
       resume: 'Seguir',
       reset: 'Reiniciar',
       ready: '¿Listo?',
-      readyHint: 'Pulsa Arrancar para ver la primera palabra.',
+      readyHint: 'Apretá Arrancar para ver la primera palabra.',
       timeUp: 'Se acabó el tiempo. Pasa el lápiz y arranca la ronda siguiente.',
       paused: 'En pausa.',
       word: 'Palabra',

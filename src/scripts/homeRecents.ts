@@ -21,6 +21,13 @@ function chip(item: SearchItem): HTMLLIElement {
   dot.setAttribute('aria-hidden', 'true');
 
   link.append(dot, document.createTextNode(item.title));
+  if (item.lang) {
+    const badge = document.createElement('span');
+    badge.className =
+      'inline-block rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400 dark:border-zinc-700 dark:text-zinc-500';
+    badge.textContent = item.lang;
+    link.append(badge);
+  }
   entry.append(link);
 
   return entry;

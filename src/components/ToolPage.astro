@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RelatedTools from './RelatedTools.astro';
+import { accentClasses, findCategory } from '../data/site';
+import type { ToolPageCopy } from '../data/pages/types';
+import { breadcrumbs, webApplication } from '../lib/jsonld';
+import { categoryPath, homePath, ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  copy: ToolPageCopy;
+  canonicalPath: string;
+  category: string;
+  locale: Locale;
+  wide?: boolean;
+  focusFill?: boolean;
+}
+
+const { copy, canonicalPath, category: slug, locale, wide = false, focusFill = false } =
+  Astro.props;
+const labels = ui(locale);
+const category = findCategory(slug);
+
+if (!category) {
+  throw new Error(`Unknown category: ${slug}`);
+}
+
+const translated = locale === 'es' && Boolean(category.es);
+const categoryName = translated ? category.es!.name : category.name;
+const categoryHref = translated ? categoryPath(category.slug, locale) : `/${category.slug}/`;
+const categoryLang = locale === 'es' && !category.es ? 'en' : undefined;
+const accent = accentClasses(category.accent);
+
+const jsonLd = [
+  webApplication({
+    name: copy.crumb,
+    description: copy.metaDescription,
+    path: canonicalPath,
+  }),
+  breadcrumbs([
+    { name: labels.home, path: homePath(locale) },
+    { name: categoryName, path: categoryHref },
+    { name: copy.crumb, path: canonicalPath },
+  ]),
+];
+---
+
+<BaseLayout
+  title={copy.metaTitle}
+  description={copy.metaDescription}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+  wide={wide}
+  focusFill={focusFill}
+  locale={locale}
+>
+  <nav class="text-sm text-zinc-500 dark:text-zinc-400" aria-label={labels.breadcrumb}>
+    <a href={homePath(locale)} class="hover:text-zinc-900 dark:hover:text-zinc-100">
+      {labels.home}
+    </a>
+    <span class="mx-2">/</span>
+    <a
+      href={categoryHref}
+      lang={categoryLang}
+      hreflang={categoryLang}
+      class="hover:text-zinc-900 dark:hover:text-zinc-100"
+    >
+      {categoryName}
+    </a>
+    <span class="mx-2">/</span>
+    <span>{copy.crumb}</span>
+  </nav>
+
+  <h1 class="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{copy.heading}</h1>
+  <p class="mt-3 max-w-xl text-zinc-600 dark:text-zinc-400">{copy.intro}</p>
+
+  {
+    copy.notice && (
+      <p class="mt-2 max-w-xl text-sm text-zinc-500 dark:text-zinc-400">
+        {copy.notice}
+      </p>
+    )
+  }
+
+  <div class="mt-8">
+    <slot />
+  </div>
+
+  {
+    copy.sections.map((section) => (
+      <section class="mt-12 space-y-3 text-zinc-700 dark:text-zinc-300">
+        <h2 class="text-xl font-semibold tracking-tight">{section.title}</h2>
+        {section.paragraphs.map((paragraph) => (
+          <p class="text-sm leading-relaxed">{paragraph}</p>
+        ))}
+        {section.bullets && (
+          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed">
+            {section.bullets.map((bullet) => (
+              <li>
+                <strong>{bullet.lead}</strong> {bullet.text}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ))
+  }
+
+  {
+    copy.tables?.map((table) => (
+      <section class="mt-10 max-w-4xl">
+        {table.title && (
+          <h2 class="text-xl font-semibold tracking-tight">{table.title}</h2>
+        )}
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-sm text-zinc-700 dark:text-zinc-300">
+            <thead>
+              <tr class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                {table.headers.map((header) => (
+                  <th class="border-b border-zinc-200 py-2 pr-4 font-semibold dark:border-zinc-800">
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map((row) => (
+                <tr>
+                  {row.map((cell) => (
+                    <td class="border-b border-zinc-200 py-2 pr-4 align-top dark:border-zinc-800">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    copy.chips && (
+      <section class="mt-12">
+        <h2 class="text-xl font-semibold tracking-tight">{copy.chips.title}</h2>
+        {copy.chips.intro && (
+          <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{copy.chips.intro}</p>
+        )}
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {copy.chips.items.map((chip) => (
+            <li>
+              <a
+                href={chip.href}
+                lang={chip.lang}
+                hreflang={chip.lang}
+                class="inline-block rounded-full border border-zinc-300 px-4 py-1.5 text-sm transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
+              >
+                {chip.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    copy.moreLinks && copy.moreLinks.length > 0 && (
+      <section class="mt-12 text-sm">
+        <ul class="space-y-2">
+          {copy.moreLinks.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                lang={item.lang}
+                hreflang={item.lang}
+                class="text-zinc-600 underline hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    copy.link && (
+      <section class="mt-8 text-sm text-zinc-600 dark:text-zinc-400">
+        <p>
+          {copy.link.lead}{' '}
+          <a
+            href={copy.link.href}
+            hreflang={copy.link.lang}
+            class:list={['font-medium hover:underline', accent.text]}
+          >
+            {copy.link.label}
+          </a>
+          .
+        </p>
+      </section>
+    )
+  }
+
+  {
+    copy.faq && (
+      <section class="mt-10 space-y-3 text-zinc-700 dark:text-zinc-300">
+        <h2 class="text-xl font-semibold tracking-tight">{copy.faq.title}</h2>
+        <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed">
+          {copy.faq.items.map((item) => (
+            <li>
+              <strong>{item.question}</strong> {item.answer}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <RelatedTools category={category.slug} current={canonicalPath} locale={locale} />
+</BaseLayout>

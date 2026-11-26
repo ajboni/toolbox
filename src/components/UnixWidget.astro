@@ -1,13 +1,18 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { UNIX_WIDGET } from '../data/pages/unix';
 import { formatRelative, millisToEpoch } from '../lib/timestamp';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'violet' } = Astro.props;
+const { accent = 'violet', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = UNIX_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
+const numberFormat = new Intl.NumberFormat(locale === 'es' ? 'es-AR' : 'en-US');
 
 const now = new Date();
 const epoch = millisToEpoch(now);
@@ -18,9 +23,12 @@ function toLocalInput(date: Date): string {
 }
 
 const utc = now.toUTCString();
-const local = now.toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' });
-const detail = `Local time: ${local}`;
-const extra = `Seconds: ${epoch.seconds.toLocaleString('en-US')} • Milliseconds: ${epoch.milliseconds.toLocaleString('en-US')} • ${formatRelative(epoch.milliseconds, now.getTime())}`;
+const local = now.toLocaleString(locale === 'es' ? 'es-AR' : 'en-US', {
+  dateStyle: 'full',
+  timeStyle: 'short',
+});
+const detail = `${copy.localTime}: ${local}`;
+const extra = `${copy.seconds}: ${numberFormat.format(epoch.seconds)} • ${copy.milliseconds}: ${numberFormat.format(epoch.milliseconds)} • ${formatRelative(epoch.milliseconds, now.getTime(), locale)}`;
 
 const inputClass =
   'rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
@@ -34,7 +42,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
 >
   <div class="mx-auto grid max-w-lg gap-4 sm:grid-cols-2">
     <label class={labelClass}>
-      <span class={labelText}>Unix timestamp</span>
+      <span class={labelText}>{copy.unixTimestamp}</span>
       <input
         type="number"
         step="1"
@@ -44,7 +52,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       />
     </label>
     <label class={labelClass}>
-      <span class={labelText}>Date &amp; time (local)</span>
+      <span class={labelText}>{copy.dateTimeLocal}</span>
       <input
         type="datetime-local"
         data-datetime-input
@@ -81,7 +89,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

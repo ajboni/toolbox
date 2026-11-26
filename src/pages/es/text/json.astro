@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import JsonWidget from '../../../components/JsonWidget.astro';
+import { JSON_COPY } from '../../../data/pages/textCode';
+
+const canonicalPath = '/es/text/json/';
+---
+
+<ToolPage copy={JSON_COPY.es} canonicalPath={canonicalPath} category="text" locale="es" focusFill>
+  <JsonWidget locale="es" />
+</ToolPage>

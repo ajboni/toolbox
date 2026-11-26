@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import MetronomeWidget from '../../../components/MetronomeWidget.astro';
+import { METRONOME_COPY } from '../../../data/pages/metronome';
+
+const canonicalPath = '/es/music/metronome/';
+---
+
+<ToolPage copy={METRONOME_COPY.es} canonicalPath={canonicalPath} category="music" locale="es">
+  <MetronomeWidget locale="es" />
+</ToolPage>

@@ -13,6 +13,8 @@ import {
 import { readStoredState, writeStoredState } from '../lib/persistedState';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { downloadText } from './download';
+import { TEXT_TEMPLATE_WIDGET } from '../data/pages/textTemplate';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { wireCopy } from './ui';
 
 const CONTENT_KEY = 'text-template:content';
@@ -58,6 +60,10 @@ function pick<T extends string>(value: unknown, allowed: T[], fallback: T): T {
     : fallback;
 }
 
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = TEXT_TEMPLATE_WIDGET[locale];
+
 function initRoot(root: HTMLElement): void {
   const input = root.querySelector<HTMLTextAreaElement>('[data-template-input]');
   const patternInput = root.querySelector<HTMLTextAreaElement>('[data-template-pattern]');
@@ -79,7 +85,7 @@ function initRoot(root: HTMLElement): void {
   const limitInput = root.querySelector<HTMLInputElement>('[data-limit]');
   const suffixInput = root.querySelector<HTMLInputElement>('[data-suffix]');
   const exampleButton = root.querySelector<HTMLButtonElement>('[data-example]');
-  const downloadButton = root.querySelector<HTMLButtonElement>('[data-download]');
+  const downloadButtons = root.querySelectorAll<HTMLButtonElement>('[data-download]');
 
   if (
     !input ||
@@ -157,8 +163,8 @@ function initRoot(root: HTMLElement): void {
     output.textContent = latest.output;
     status.textContent =
       patternInput.value.trim() === ''
-        ? 'Write a template to see the output.'
-        : describeTemplate(latest);
+        ? copy.emptyPattern
+        : describeTemplate(latest, locale);
     renderIssues(latest.issues);
   };
 
@@ -281,8 +287,10 @@ function initRoot(root: HTMLElement): void {
     persist();
   });
 
-  downloadButton?.addEventListener('click', () => {
-    if (latest.output) downloadText('text-template.txt', latest.output);
+  downloadButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      if (latest.output) downloadText('text-template.txt', latest.output);
+    });
   });
 
   window.addEventListener('popstate', () => {

@@ -1,4 +1,5 @@
 import type { Tool } from '../data/tools';
+import { DEFAULT_LOCALE, type Locale } from './i18n';
 
 export const NEW_TOOL_COUNT = 5;
 
@@ -33,13 +34,20 @@ export function newToolPaths(tools: readonly Tool[], count = NEW_TOOL_COUNT): Se
   return new Set(latestTools(tools, count).map((tool) => tool.path));
 }
 
-const SHORT_DATE = new Intl.DateTimeFormat('en', {
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
+const SHORT_DATE: Record<Locale, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat('en', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }),
+  es: new Intl.DateTimeFormat('es-AR', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }),
+};
 
-export function formatAdded(value: string): string {
+export function formatAdded(value: string, locale: Locale = DEFAULT_LOCALE): string {
   if (!isIsoDate(value)) return '–';
-  return SHORT_DATE.format(new Date(`${value}T00:00:00Z`));
+  return SHORT_DATE[locale].format(new Date(`${value}T00:00:00Z`));
 }

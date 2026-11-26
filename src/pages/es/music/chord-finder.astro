@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import ScaleChordsWidget from '../../../components/ScaleChordsWidget.astro';
+import { CHORD_FINDER_COPY } from '../../../data/pages/chordFinder';
+
+const canonicalPath = '/es/music/chord-finder/';
+---
+
+<ToolPage copy={CHORD_FINDER_COPY.es} canonicalPath={canonicalPath} category="music" locale="es">
+  <ScaleChordsWidget locale="es" />
+</ToolPage>

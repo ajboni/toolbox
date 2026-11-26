@@ -1,0 +1,69 @@
+---
+import ToolPage from './ToolPage.astro';
+import DaysUntilWidget from './DaysUntilWidget.astro';
+import { OCCASIONS, type Occasion } from '../data/occasions';
+import type { ToolPageCopy } from '../data/pages/types';
+import { localizePath, type Locale } from '../lib/i18n';
+
+interface Props {
+  occasion: Occasion;
+  locale: Locale;
+}
+
+const { occasion, locale } = Astro.props;
+const text = locale === 'es' && occasion.es ? occasion.es : occasion;
+const canonicalPath = localizePath(`/dates/days-until/${occasion.slug}/`, locale);
+const others = OCCASIONS.filter((item) => item.slug !== occasion.slug);
+
+const copy: ToolPageCopy = {
+  metaTitle: text.seoTitle,
+  metaDescription: text.seoDescription,
+  crumb: text.shortName,
+  heading:
+    locale === 'es'
+      ? `¿Cuántos días faltan para ${text.shortName}?`
+      : `How many days until ${text.shortName}?`,
+  intro: text.intro,
+  sections: [
+    {
+      title:
+        locale === 'es'
+          ? `Sobre esta cuenta regresiva de ${text.shortName}`
+          : `About this ${text.shortName} countdown`,
+      paragraphs: [text.about],
+    },
+  ],
+  chips: {
+    title: locale === 'es' ? 'Otras cuentas regresivas' : 'Other countdowns',
+    items: others.map((item) => {
+      const other = locale === 'es' && item.es ? item.es : item;
+      return {
+        label:
+          locale === 'es'
+            ? `Días hasta ${other.shortName}`
+            : `Days until ${other.shortName}`,
+        href: localizePath(`/dates/days-until/${item.slug}/`, locale),
+        lang: locale === 'es' && !item.es ? 'en' : undefined,
+      };
+    }),
+  },
+  moreLinks: [
+    {
+      label:
+        locale === 'es'
+          ? 'Contá hasta cualquier otra fecha →'
+          : 'Count down to any other date →',
+      href: localizePath('/dates/days-until/', locale),
+    },
+  ],
+};
+---
+
+<ToolPage copy={copy} canonicalPath={canonicalPath} category="dates" locale={locale}>
+  <DaysUntilWidget
+    mode="annual"
+    month={occasion.month}
+    day={occasion.day}
+    locale={locale}
+  />
+</ToolPage>

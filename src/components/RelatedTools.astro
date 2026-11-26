@@ -1,6 +1,7 @@
 ---
 import { toolPath, toolText, toolsInCategory } from '../data/tools';
 import { localizePath, localeFromPath, type Locale } from '../lib/i18n';
+import ToolLangBadge from './ToolLangBadge.astro';
 
 interface Props {
   category: string;
@@ -19,16 +20,22 @@ const heading = locale === 'es' ? 'Otras herramientas' : 'Related tools';
     <section class="mt-12">
       <h2 class="text-xl font-semibold tracking-tight">{heading}</h2>
       <ul class="mt-4 flex flex-wrap gap-2">
-        {others.map((tool) => (
-          <li>
-            <a
-              href={toolPath(tool, locale)}
-              class="inline-block rounded-full border border-zinc-300 px-4 py-1.5 text-sm transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
-            >
-              {toolText(tool, locale).title}
-            </a>
-          </li>
-        ))}
+        {others.map((tool) => {
+          const linkLang = locale === 'es' && !tool.es ? 'en' : undefined;
+          return (
+            <li>
+              <a
+                href={toolPath(tool, locale)}
+                lang={linkLang}
+                hreflang={linkLang}
+                class="inline-block rounded-full border border-zinc-300 px-4 py-1.5 text-sm transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
+              >
+                {toolText(tool, locale).title}
+                <ToolLangBadge lang={linkLang} class="ml-1.5" />
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
   )

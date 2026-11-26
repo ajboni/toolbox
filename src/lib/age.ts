@@ -1,6 +1,8 @@
+import type { Locale } from './i18n';
 import { diffYmd, formatYmd, startOfDay, type YmdDiff } from './dates';
 
-export const formatAge = formatYmd;
+export const formatAge = (diff: YmdDiff, locale: Locale = 'en'): string =>
+  formatYmd(diff, locale);
 
 const MS_PER_DAY = 86_400_000;
 

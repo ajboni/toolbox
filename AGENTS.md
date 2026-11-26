@@ -46,14 +46,15 @@ src/
   components/           # Sidebar, Header, Footer, SeoHead, ToolCard, widgets
   scripts/              # client-side entrypoints imported by components
   pages/                # file-based routes (one file = one URL)
-  pages/es/             # Spanish routes, same slugs, mirrored by hand
+  pages/es/             # Spanish routes, same slugs, shared page components
   styles/global.css     # Tailwind entrypoint
 tasks/                  # todo / done / ideas notes
 ```
 
 ## Conventions
 
-- Content and UI copy are in **English**.
+- English is the default locale. Every new tool ships with its Spanish copy in
+  the same change; never add a user-facing string without an `es` counterpart.
 - Never use em dashes (U+2014) anywhere: content, UI copy or documentation. Use commas, colons, periods or parentheses instead. Use a middot (·) as a separator in titles and labels; use an en dash (–) for empty-value placeholders.
 - Base color palette is **zinc** (neutral, no blue tint); dark mode is the
   automatic `prefers-color-scheme` variant with a `zinc-950` background.
@@ -101,47 +102,96 @@ open.
 
 ## Adding a new tool
 
-1. Create the route under `src/pages/<category>/<tool>.astro`.
-2. Register the tool in `src/data/tools.ts` so it appears on the home page and
-   in its category hub.
-3. Put reusable logic in `src/lib/` and add a `*.test.ts`.
-4. Pass a unique `title`, `description` and `canonicalPath` to `BaseLayout`,
-   plus `JSON-LD` via `src/lib/jsonld.ts` (`webApplication` + `breadcrumbs`).
-5. Keep non-sensitive settings in the URL; keep free-text or private input in
+1. Define the tool once in `src/data/tools.ts`: `title`, `description`, `path`
+   and the `es` block in the same edit. A tool without `es` is not mergeable.
+2. Put the page copy in the tool's data module as
+   `Record<Locale, ToolPageCopy>`, with both `en` and `es` and the same keys:
+   SEO title, description, breadcrumb, heading, intro, sections and links.
+   Games keep `src/data/games/<slug>.ts`; new tools use
+   `src/data/pages/<slug>.ts`.
+3. Build one shared page component. The English and Spanish routes are thin
+   wrappers that pass `locale` and the matching copy. Never fork the markup,
+   the widget or the logic.
+4. Put reusable logic in `src/lib/` and add a `*.test.ts`.
+5. Localize the widget: take `locale` as a prop and read every label, option,
+   placeholder, validation message, empty state and `aria-label` from the copy
+   object or `ui(locale)`. Client scripts read `<html data-locale>`.
+6. Pass a unique `title`, `description` and `canonicalPath` per locale to
+   `BaseLayout`, plus `JSON-LD` via `src/lib/jsonld.ts` with translated names.
+7. Keep non-sensitive settings in the URL; keep free-text or private input in
    `sessionStorage` (see below).
-6. Link the tool from its category page and cross-link related tools.
-7. Set `added` to the release date in `src/data/tools.ts` (`converters.ts` for
-   converter pages) and add the changelog entry in `src/data/changelog.ts`.
-8. Optional: publish a Spanish version under `src/pages/es/<category>/<tool>.astro`,
-   add an `es` block to the registry and pass `locale="es"` (see Languages).
+8. Create the Spanish route under `src/pages/es/<category>/<tool>.astro`, keep
+   the same slug, pass `locale="es"` and cross-link related tools in both
+   locales.
+9. Set `added` to the release date in `src/data/tools.ts` (`converters.ts` for
+   converter pages) and add one changelog entry with `notes` and `notesEs`.
+10. Run `pnpm check`, `pnpm test` and `pnpm build`, then open both
+    `/<category>/<tool>/` and `/es/<category>/<tool>/`.
+
+The Spanish page is part of the definition of done, not a follow-up.
 
 ## Languages
 
-The default language is English (`SITE.locale`). Spanish is published page by
-page, so `/es/` is a small live branch and not a mirror full of holes.
+English is the default locale (`SITE.locale`). Spanish is published at `/es/`
+with the same slugs. New tools are born bilingual and translated tools stay
+bilingual.
 
-- A page exists in Spanish only when it has a counterpart: a tool with an `es`
-  block in `src/data/tools.ts`, or a category with `es` in `src/data/site.ts`.
-  `alternatePaths()` in `src/data/translations.ts` builds the `hreflang` pairs
-  from those entries, and the footer only shows the switch when the
-  counterpart exists.
-- Spanish routes live in `src/pages/es/...`, keep the same slug as English and
-  pass `locale="es"` to `BaseLayout`.
-- UI strings come from `ui(locale)` in `src/lib/i18n.ts`. Never hardcode a
-  label in a component that renders in both languages. Tool and category names
-  come from `toolText()` and `category.es`.
-- Keep the shell complete: inside `/es/`, the sidebar and the search palette
-  still list every tool, with English titles and a link to the English page
-  when there is no translation. No dead ends.
-- `SeoHead` emits a self-referencing `canonical`, the reciprocal `hreflang`
+### Parity rules
+
+- Every new tool ships, in the same change, with: the `es` block in
+  `src/data/tools.ts`, its route under `src/pages/es/...`, a complete `es` copy
+  object, localized widget and script strings, and a `notesEs` changelog note.
+- Every user-visible change to a bilingual tool updates both locales in the
+  same change. That includes labels, options, validation and empty states,
+  `aria-label`, placeholders, SEO title and description, JSON-LD, search copy
+  and changelog notes.
+- A tool is either fully bilingual or explicitly English-only. No half
+  translations and no `TODO: Spanish`, except for a deliberate app-language
+  exception: page copy in Spanish with the interactive app still in English,
+  marked with `appLang` and announced on the page. The registry is the source
+  of truth.
+- Every registered tool has a Spanish page and a Spanish category hub. The
+  parity test fails if an `es` block, copy module or route is missing.
+- Spanish copy is written for Spanish search intent, not as a literal
+  translation, in rioplatense Spanish with voseo ("Elegí una fecha", "Copiá el
+  enlace"), consistent with the games.
+- Type every copy object as `Record<Locale, Copy>` so `pnpm check` rejects a
+  missing or extra key in either language.
+- Do not fork markup or logic per locale. One component, two thin routes, one
+  copy object with `en` and `es`.
+- The flags next to the brand switch to the counterpart page, or to the other
+  locale's home when the page has no translation. The footer keeps the textual
+  switch for translated pages.
+- Keep internal links inside `/es/`: sidebar, header, footer, search, category
+  hubs and related tools.
+- Format dates, numbers and times with `Intl` using the page locale (`es-AR`),
+  never a hardcoded `'en-US'`.
+- `alternatePaths()` derives the `hreflang` pairs from the registry. Never add
+  paths by hand.
+- `SeoHead` emits the self-referencing `canonical`, the reciprocal `hreflang`
   links plus `x-default`, and `og:locale` (`es_AR`). Spanish pages use
   `/og-default.es.png`.
-- Client scripts read the index URL from `<html data-search-index>`:
+- Client scripts read the search index URL from `<html data-search-index>`:
   `/search.json` in English, `/es/search.json` in Spanish.
 - No automatic redirects by `Accept-Language` and no fallback pages. An unbuilt
   `/es/` route is a 404, which beats duplicate content.
-- When a translated tool formats numbers or dates, pass the page locale to
-  `Intl`. The current Spanish pages only print integers.
+- When a translated page formats dates, numbers or times, pass the page locale
+  to `Intl`.
+
+### Parity checks
+
+`pnpm test` must fail when:
+
+- a tool in `TOOLS` has no `es` block,
+- a tool with `es` has no Spanish route file,
+- a translated tool is missing from the Spanish search index,
+- a changelog entry declares `notesEs` with a different number of items than
+  `notes`.
+
+These checks live in `src/data/translations.test.ts`. A page with an
+interactive app in English must set `appLang` and announce the exception on the
+page. Backfilled translations of old changelog entries are not allowed:
+`/es/changelog/` falls back to `notes` for entries without `notesEs`.
 
 ## Shareable URLs (query strings)
 
@@ -194,6 +244,7 @@ per release, newest first:
   date: '2026-11-04',
   tools: ['/text/list-compare/'],
   notes: ['Compare two lists side by side with a Venn diagram.'],
+  notesEs: ['Compará dos listas con un diagrama de Venn.'],
 }
 ```
 
@@ -205,6 +256,9 @@ per release, newest first:
 - Use `notes` for changes that are not a new tool: fixes, speed-ups, new
   options. One short, user-facing sentence each, in the imperative ("Add
   binary prefixes to the converter table").
+- `notesEs` mirrors `notes` one to one: same number of items, same order, and
+  it is required for new entries. Older entries are never backfilled or edited;
+  `/es/changelog/` falls back to `notes` for them.
 - Write for someone who used the site before: what changed and why it matters.
   No file names, package names or refactors.
 - Keep it short. Link to the tool instead of explaining how to use it.
@@ -237,4 +291,8 @@ from `todo/` to `done/`.
 
 - Do not commit changes unless explicitly asked.
 - Never commit secrets or credentials.
+- Never merge a new tool without its Spanish counterpart, or a user-visible
+  change to a bilingual tool without updating both locales.
+- Do not duplicate page markup, widget logic or client scripts for
+  translations. Share one component and pass `locale`.
 - Keep pages fast: prefer static HTML and the smallest possible client script.

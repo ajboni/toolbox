@@ -1,20 +1,24 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { BIRTHDAY_WIDGET } from '../data/pages/birthdayWeekday';
 import {
   birthdayTableHtml,
   buildBirthdayView,
   weekdayCountsHtml,
 } from '../lib/birthdayView';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'violet' } = Astro.props;
+const { accent = 'violet', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = BIRTHDAY_WIDGET[locale];
 const acc = accentClasses(accent);
 
 const defaultBirth = '2000-01-01';
-const view = buildBirthdayView(new Date(2000, 0, 1));
+const view = buildBirthdayView(new Date(2000, 0, 1), undefined, undefined, locale);
 
 const inputClass =
   'rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
@@ -30,7 +34,7 @@ const countsHighlight = `${acc.bgSoft} ${acc.text}`;
 >
   <label class="mx-auto flex max-w-xs flex-col gap-1">
     <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-      Date of birth
+      {copy.dateOfBirth}
     </span>
     <input
       type="date"
@@ -50,7 +54,7 @@ const countsHighlight = `${acc.bgSoft} ${acc.text}`;
   <ul
     data-counts
     class="mx-auto mt-4 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4"
-    set:html={weekdayCountsHtml(view, countsHighlight)}
+    set:html={weekdayCountsHtml(view, countsHighlight, locale)}
   >
   </ul>
 
@@ -62,10 +66,10 @@ const countsHighlight = `${acc.bgSoft} ${acc.text}`;
         class="sticky top-0 bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
       >
         <tr>
-          <th class="px-3 py-2 font-medium">Year</th>
-          <th class="px-3 py-2 font-medium">Age</th>
-          <th class="px-3 py-2 font-medium">Date</th>
-          <th class="px-3 py-2 font-medium">Day of week</th>
+          <th class="px-3 py-2 font-medium">{copy.year}</th>
+          <th class="px-3 py-2 font-medium">{copy.age}</th>
+          <th class="px-3 py-2 font-medium">{copy.date}</th>
+          <th class="px-3 py-2 font-medium">{copy.weekday}</th>
         </tr>
       </thead>
       <tbody
@@ -74,7 +78,7 @@ const countsHighlight = `${acc.bgSoft} ${acc.text}`;
         set:html={birthdayTableHtml(view, {
           currentClass: 'bg-zinc-100 dark:bg-zinc-800/60',
           nextClass: acc.bgSoft,
-        })}
+        }, locale)}
       >
       </tbody>
     </table>
@@ -86,7 +90,7 @@ const countsHighlight = `${acc.bgSoft} ${acc.text}`;
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

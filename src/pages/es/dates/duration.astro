@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import DurationWidget from '../../../components/DurationWidget.astro';
+import { DURATION_COPY } from '../../../data/pages/duration';
+
+const canonicalPath = '/es/dates/duration/';
+---
+
+<ToolPage copy={DURATION_COPY.es} canonicalPath={canonicalPath} category="dates" locale="es">
+  <DurationWidget accent="violet" locale="es" />
+</ToolPage>

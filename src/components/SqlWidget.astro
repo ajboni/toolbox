@@ -1,6 +1,17 @@
 ---
 import { SQL_DIALECTS, formatSql } from '../lib/sqlFormat';
 import { highlightSql } from '../lib/highlightSql';
+import { SQL_WIDGET } from '../data/pages/textCode';
+import { localeFromPath, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = SQL_WIDGET[locale];
+const dialectLabel = (value: string, label: string): string =>
+  locale === 'es' && value === 'sql' ? 'SQL estándar' : label;
 
 const defaultValue = `-- Recent orders per active user
 select u.id,u.name,count(o.id) as orders from users u left join orders o on o.user_id=u.id where u.active=1 and o.created_at >= '2026-01-01' and o.status <> 'cancelled' group by u.id,u.name having count(o.id) > 2 order by orders desc limit 10;`;
@@ -21,43 +32,43 @@ const fieldClass =
 >
   <div class="flex flex-wrap items-end gap-4">
     <label class={fieldClass}>
-      <span>Mode</span>
+      <span>{copy.mode}</span>
       <select data-mode-select class={selectClass}>
-        <option value="format">Format</option>
-        <option value="min">Minify</option>
+        <option value="format">{copy.format}</option>
+        <option value="min">{copy.minify}</option>
       </select>
     </label>
     <label class={fieldClass}>
-      <span>Dialect</span>
+      <span>{copy.dialect}</span>
       <select data-dialect-select class={selectClass}>
         {
           Object.entries(SQL_DIALECTS).map(([value, dialect]) => (
-            <option value={value}>{dialect.label}</option>
+            <option value={value}>{dialectLabel(value, dialect.label)}</option>
           ))
         }
       </select>
     </label>
     <label class={fieldClass}>
-      <span>Keywords</span>
+      <span>{copy.keywords}</span>
       <select data-case-select class={selectClass}>
         <option value="upper">UPPER</option>
         <option value="lower">lower</option>
-        <option value="preserve">Preserve</option>
+        <option value="preserve">{copy.preserve}</option>
       </select>
     </label>
     <label data-indent-field class={fieldClass}>
-      <span>Indent</span>
+      <span>{copy.indent}</span>
       <select data-indent-select class={selectClass}>
-        <option value="2">2 spaces</option>
-        <option value="4">4 spaces</option>
-        <option value="tab">Tab</option>
+        <option value="2">{copy.twoSpaces}</option>
+        <option value="4">{copy.fourSpaces}</option>
+        <option value="tab">{copy.tab}</option>
       </select>
     </label>
   </div>
 
   <div class="mt-4 grid gap-4 lg:grid-cols-2" data-sql-layout>
     <label class="flex min-w-0 flex-col gap-1">
-      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Input</span>
+      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{copy.input}</span>
       <textarea
         data-sql-input
         rows="10"
@@ -68,10 +79,10 @@ const fieldClass =
       >
     </label>
     <div class="flex min-w-0 flex-col gap-1">
-      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Output</span>
+      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{copy.output}</span>
       <pre
         data-sql-output
-        aria-label="Formatted SQL"
+        aria-label={copy.output}
         tabindex="0"
         class="h-80 w-full resize-y overflow-auto whitespace-pre rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm leading-6 text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
       ><code set:html={initialHtml}></code></pre>
@@ -86,7 +97,7 @@ const fieldClass =
       data-copy="[data-sql-output]"
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy output
+      {copy.copyOutput}
     </button>
   </div>
 </div>

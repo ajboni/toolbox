@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import CircleOfFifths from '../../../components/CircleOfFifths.astro';
+import { CIRCLE_COPY_PAGE } from '../../../data/pages/circleOfFifths';
+
+const canonicalPath = '/es/music/circle-of-fifths/';
+---
+
+<ToolPage copy={CIRCLE_COPY_PAGE.es} canonicalPath={canonicalPath} category="music" locale="es">
+  <CircleOfFifths locale="es" />
+</ToolPage>

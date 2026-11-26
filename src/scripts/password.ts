@@ -1,4 +1,5 @@
 import { BIP39_WORDS } from '../data/bip39';
+import { PASSWORD_WIDGET } from '../data/pages/password';
 import {
   generatePassphrases,
   generatePasswords,
@@ -9,6 +10,7 @@ import {
   type Strength,
 } from '../lib/password';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { wireCopy, wireShare } from './ui';
 
 const schema = {
@@ -50,6 +52,15 @@ const STRENGTH_COLOR: Record<Strength, string> = {
   Weak: '#ef4444',
   Fair: '#f59e0b',
   Strong: '#10b981',
+};
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = PASSWORD_WIDGET[locale];
+const STRENGTH_LABEL: Record<Strength, string> = {
+  Weak: copy.strengthWeak,
+  Fair: copy.strengthFair,
+  Strong: copy.strengthStrong,
 };
 
 function num(input: HTMLInputElement | null, fallback: number, min: number, max: number): number {
@@ -107,7 +118,7 @@ function initRoot(root: HTMLElement): void {
       strengthBar.style.width = `${Math.max(4, Math.min(100, (bits / 128) * 100))}%`;
       strengthBar.style.background = STRENGTH_COLOR[label];
     }
-    if (strengthLabel) strengthLabel.textContent = label;
+    if (strengthLabel) strengthLabel.textContent = STRENGTH_LABEL[label];
     if (strengthBits) strengthBits.textContent = String(Math.round(bits));
   };
 

@@ -15,6 +15,7 @@ import {
   clamp,
   clampBpm,
   clampSwing,
+  clearPattern,
   clearStep,
   createPattern,
   decodePattern,
@@ -261,6 +262,12 @@ function initRoot(root: HTMLElement): void {
   const swingLabel = q<HTMLElement>('[data-dm-swing-label]');
   const presetSelect = q<HTMLSelectElement>('[data-dm-preset]');
   const randomButton = q<HTMLButtonElement>('[data-dm-random]');
+  const clearButton = q<HTMLButtonElement>('[data-dm-clear]');
+  const pasteButton = q<HTMLButtonElement>('[data-dm-paste]');
+  const pasteDialog = q<HTMLDialogElement>('[data-dm-paste-dialog]');
+  const pasteInput = q<HTMLTextAreaElement>('[data-dm-paste-input]');
+  const pasteLoad = q<HTMLButtonElement>('[data-dm-paste-load]');
+  const pasteError = q<HTMLElement>('[data-dm-paste-error]');
   const lengthSelect = q<HTMLSelectElement>('[data-dm-length]');
   const copyButton = q<HTMLButtonElement>('[data-dm-copy]');
   const exportButton = q<HTMLButtonElement>('[data-dm-export]');
@@ -269,6 +276,7 @@ function initRoot(root: HTMLElement): void {
   const pageButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dm-page]'));
   const cellLabel = q<HTMLElement>('[data-dm-cell-label]');
   const sampleSelect = q<HTMLSelectElement>('[data-dm-sample]');
+  const sampleRow = q<HTMLElement>('[data-dm-sample-row]');
   const levelInput = q<HTMLInputElement>('[data-dm-level]');
   const tuneInput = q<HTMLInputElement>('[data-dm-tune]');
   const decayInput = q<HTMLInputElement>('[data-dm-decay]');
@@ -441,6 +449,12 @@ function initRoot(root: HTMLElement): void {
       button.classList.toggle('outline-fuchsia-500', isCursor);
       button.classList.toggle('outline-offset-[-2px]', isCursor);
     }
+    grid.querySelectorAll<HTMLElement>('[data-step-label]').forEach((label) => {
+      const isCursor = Number(label.dataset.stepLabel) === cursor.column;
+      label.classList.toggle('rounded-sm', isCursor);
+      label.classList.toggle('bg-fuchsia-100', isCursor);
+      label.classList.toggle('dark:bg-fuchsia-900/40', isCursor);
+    });
     for (const lane of LANES) paintRowLabel(lane);
   };
 
@@ -496,6 +510,7 @@ function initRoot(root: HTMLElement): void {
       );
       sampleSelect.disabled = samples.length < 2;
     }
+    if (sampleRow) sampleRow.hidden = DRUM_KITS[pattern.kit].lanes[cursor.lane].length < 2;
     if (levelInput) levelInput.value = String(track.level);
     if (tuneInput) tuneInput.value = String(track.tune);
     if (decayInput) decayInput.value = String(track.decay);
@@ -572,6 +587,10 @@ function initRoot(root: HTMLElement): void {
     if (kitChanged) {
       renderer = null;
       if (context) void loadKit(pattern.kit);
+    }
+    if (pattern.steps <= 16 && page !== 0) {
+      page = 0;
+      updateStepLabels();
     }
     renderer?.updateTracks(pattern);
     paint();
@@ -733,10 +752,16 @@ function initRoot(root: HTMLElement): void {
     spacer.className = 'col-span-3 dm-sticky-1';
     head.append(spacer);
     for (let column = 0; column < 16; column += 1) {
-      const label = document.createElement('div');
+      const label = document.createElement('button');
+      label.type = 'button';
       label.className =
-        'pb-1 text-center text-[10px] font-medium tabular-nums text-zinc-400 dark:text-zinc-500';
+        'w-full cursor-pointer rounded-sm pb-1 text-center text-[10px] font-medium tabular-nums text-zinc-400 transition-colors hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200';
       label.dataset.stepLabel = String(column);
+      label.title = `Select step ${column + 1}`;
+      label.addEventListener('click', () => {
+        cursor = { lane: cursor.lane, column };
+        paint();
+      });
       head.append(label);
     }
     grid.append(head);
@@ -772,6 +797,12 @@ function initRoot(root: HTMLElement): void {
         button.addEventListener('pointerdown', (event) => {
           event.preventDefault();
           cursor = { lane, column };
+          if (event.altKey || event.button === 2) {
+            paintInspector();
+            paintCursor();
+            paintTransport();
+            return;
+          }
           const step = visibleStep(column);
           const cell = cellAt(pattern, lane, step);
           if (!cell) return;
@@ -788,6 +819,11 @@ function initRoot(root: HTMLElement): void {
           writeAt(lane, column, accent);
           paintInspector();
           paintCursor();
+        });
+        button.addEventListener('contextmenu', (event) => {
+          event.preventDefault();
+          cursor = { lane, column };
+          paint();
         });
         button.addEventListener('pointerup', () => {
           if (longPress !== null) {
@@ -947,9 +983,60 @@ function initRoot(root: HTMLElement): void {
   });
 
   randomButton?.addEventListener('click', () => {
-    const style = presetSelect?.value || 'boom-bap';
+    const style = PRESETS[Math.floor(Math.random() * PRESETS.length)].id;
     applyPattern(randomPattern(pattern, style, Date.now()), { save: true });
     setStatus('Random beat');
+  });
+
+  clearButton?.addEventListener('click', () => {
+    applyPattern(clearPattern(pattern), { save: true });
+    setStatus('Cleared');
+  });
+
+  const closePasteDialog = () => {
+    pasteDialog?.close();
+  };
+
+  const applyPasted = () => {
+    const decoded = decodePattern(pasteInput?.value.trim() ?? '');
+    if (!decoded) {
+      if (pasteError) {
+        pasteError.hidden = false;
+        pasteError.textContent = 'That pattern code is not valid.';
+      }
+      return;
+    }
+    applyPattern(decoded, { save: true });
+    closePasteDialog();
+    setStatus('Pattern pasted');
+  };
+
+  pasteButton?.addEventListener('click', () => {
+    if (!pasteDialog) return;
+    if (pasteInput) pasteInput.value = '';
+    if (pasteError) {
+      pasteError.hidden = true;
+      pasteError.textContent = '';
+    }
+    pasteDialog.showModal();
+    pasteInput?.focus();
+  });
+
+  pasteLoad?.addEventListener('click', applyPasted);
+
+  pasteDialog?.querySelectorAll<HTMLElement>('[data-dm-paste-close]').forEach((button) => {
+    button.addEventListener('click', closePasteDialog);
+  });
+
+  pasteDialog?.addEventListener('click', (event) => {
+    if (event.target === pasteDialog) closePasteDialog();
+  });
+
+  pasteInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      applyPasted();
+    }
   });
 
   lengthSelect?.addEventListener('change', () => {
@@ -1119,6 +1206,17 @@ function initRoot(root: HTMLElement): void {
       pressPad(pad, event.shiftKey);
     }
   });
+
+  const endPointerAction = () => {
+    if (longPress !== null) {
+      window.clearTimeout(longPress);
+      longPress = null;
+    }
+    painting = null;
+  };
+
+  window.addEventListener('pointerup', endPointerAction);
+  window.addEventListener('pointercancel', endPointerAction);
 
   window.addEventListener('popstate', () => {
     const state = readUrlState(SCHEMA);

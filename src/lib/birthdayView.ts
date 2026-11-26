@@ -7,6 +7,17 @@ import {
   type WeekdayCount,
 } from './birthday';
 import { startOfDay } from './dates';
+import type { Locale } from './i18n';
+
+const WEEKDAYS_ES = [
+  'Domingo',
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sábado',
+] as const;
 
 export const BIRTHDAY_YEARS = 100;
 
@@ -22,14 +33,18 @@ export interface BirthdayView {
   summary: string;
 }
 
-function formatShortDate(date: Date): string {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+function formatShortDate(date: Date, locale: Locale): string {
+  return date.toLocaleDateString(locale === 'es' ? 'es-AR' : 'en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 export function buildBirthdayView(
   birth: Date,
   years: number = BIRTHDAY_YEARS,
   today: Date = new Date(),
+  locale: Locale = 'en',
 ): BirthdayView {
   const firstYear = birth.getFullYear();
   const occurrences = birthdayOccurrences(birth, firstYear, firstYear + years - 1);
@@ -39,8 +54,12 @@ export function buildBirthdayView(
   const nextIndex = occurrences.findIndex((item) => item.date.getTime() >= now);
 
   const summary = mostCommon
-    ? `Across ${occurrences.length} birthdays, ${mostCommon.name} shows up most often, ${mostCommon.count} times.`
-    : 'Pick a birth date to see the weekday of every birthday.';
+    ? locale === 'es'
+      ? `En ${occurrences.length} cumpleaños, ${weekdayName(mostCommon.weekday, locale)} es el día que más se repite, ${mostCommon.count} veces.`
+      : `Across ${occurrences.length} birthdays, ${weekdayName(mostCommon.weekday, locale)} shows up most often, ${mostCommon.count} times.`
+    : locale === 'es'
+      ? 'Elegí una fecha de nacimiento para ver el día de la semana de cada cumpleaños.'
+      : 'Pick a birth date to see the weekday of every birthday.';
 
   return {
     occurrences,
@@ -58,6 +77,7 @@ export function buildBirthdayView(
 export function weekdayCountsHtml(
   view: BirthdayView,
   highlightClass = '',
+  locale: Locale = 'en',
 ): string {
   return view.counts
     .map((item) => {
@@ -68,7 +88,7 @@ export function weekdayCountsHtml(
           ? `border-transparent ${highlightClass}`
           : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900',
       ].join(' ');
-      return `<li class="${classes}"><span class="font-medium">${item.name}</span><span class="tabular-nums text-zinc-600 dark:text-zinc-400">${item.count}</span></li>`;
+      return `<li class="${classes}"><span class="font-medium">${weekdayName(item.weekday, locale)}</span><span class="tabular-nums text-zinc-600 dark:text-zinc-400">${item.count}</span></li>`;
     })
     .join('');
 }
@@ -76,6 +96,7 @@ export function weekdayCountsHtml(
 export function birthdayTableHtml(
   view: BirthdayView,
   options: { currentClass?: string; nextClass?: string } = {},
+  locale: Locale = 'en',
 ): string {
   const { currentClass = '', nextClass = '' } = options;
   return view.occurrences
@@ -88,13 +109,14 @@ export function birthdayTableHtml(
           ? currentClass
           : '';
       const dateLabel = item.isClamped
-        ? `${formatShortDate(item.date)} (Feb 29)`
-        : formatShortDate(item.date);
-      return `<tr class="border-t border-zinc-200 dark:border-zinc-800 ${rowClass}"><td class="px-3 py-2 tabular-nums">${item.year}</td><td class="px-3 py-2 tabular-nums text-zinc-600 dark:text-zinc-400">${item.age}</td><td class="px-3 py-2 whitespace-nowrap">${dateLabel}</td><td class="px-3 py-2">${weekdayName(item.weekday)}</td></tr>`;
+        ? `${formatShortDate(item.date, locale)} (${locale === 'es' ? '29 feb' : 'Feb 29'})`
+        : formatShortDate(item.date, locale);
+      return `<tr class="border-t border-zinc-200 dark:border-zinc-800 ${rowClass}"><td class="px-3 py-2 tabular-nums">${item.year}</td><td class="px-3 py-2 tabular-nums text-zinc-600 dark:text-zinc-400">${item.age}</td><td class="px-3 py-2 whitespace-nowrap">${dateLabel}</td><td class="px-3 py-2">${weekdayName(item.weekday, locale)}</td></tr>`;
     })
     .join('');
 }
 
-export function weekdayName(weekday: number): string {
-  return WEEKDAYS[weekday] ?? '';
+export function weekdayName(weekday: number, locale: Locale = 'en'): string {
+  const names = locale === 'es' ? WEEKDAYS_ES : WEEKDAYS;
+  return names[weekday] ?? '';
 }

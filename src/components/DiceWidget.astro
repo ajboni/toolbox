@@ -1,12 +1,16 @@
 ---
 import { DICE_SIDES } from '../lib/dice';
+import { DICE_WIDGET } from '../data/pages/dice';
 import { accentClasses, type AccentName } from '../data/site';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'emerald' } = Astro.props;
+const { accent = 'emerald', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = DICE_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 const rollBg = accentClasses(accent).bg;
 
@@ -22,7 +26,7 @@ const pillClass =
 >
   <div class="text-center">
     <p class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-      Total
+      {copy.total}
     </p>
     <p
       data-total
@@ -38,14 +42,14 @@ const pillClass =
       data-formula
       class="mx-auto mt-2 max-w-md break-words font-mono text-sm text-zinc-600 dark:text-zinc-400 sm:mt-3"
     >
-      Pick a die and roll.
+      {copy.pickDie}
     </p>
   </div>
 
   <div
     class="mt-4 flex flex-wrap justify-center gap-1.5 sm:mt-6 sm:gap-2"
     role="group"
-    aria-label="Die type"
+    aria-label={copy.dieType}
   >
     {
       DICE_SIDES.map((sides) => (
@@ -70,14 +74,14 @@ const pillClass =
         rollBg,
       ]}
     >
-      Roll dice
+      {copy.roll}
     </button>
   </div>
 
   <div class="mx-auto mt-6 grid max-w-2xl gap-4 sm:grid-cols-3">
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-        Number of dice
+        {copy.count}
       </span>
       <input
         type="number"
@@ -92,7 +96,7 @@ const pillClass =
     </label>
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-        Modifier
+        {copy.modifier}
       </span>
       <input
         type="number"
@@ -107,7 +111,7 @@ const pillClass =
     </label>
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-        Notation
+        {copy.notation}
       </span>
       <input
         type="text"
@@ -131,7 +135,7 @@ const pillClass =
 
   <section data-history class="mx-auto mt-6 hidden max-w-2xl sm:mt-8">
     <h2 class="text-sm font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-      Recent rolls
+      {copy.recent}
     </h2>
     <ol
       data-history-list
@@ -146,7 +150,7 @@ const pillClass =
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import SubnetWidget from '../../../components/SubnetWidget.astro';
+import { SUBNET_COPY } from '../../../data/pages/subnet';
+
+const canonicalPath = '/es/networking/subnet/';
+---
+
+<ToolPage copy={SUBNET_COPY.es} canonicalPath={canonicalPath} category="networking" locale="es">
+  <SubnetWidget locale="es" accent="teal" />
+</ToolPage>

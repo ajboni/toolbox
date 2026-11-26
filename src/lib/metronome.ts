@@ -6,10 +6,10 @@ export const DENOMINATORS = [2, 4, 8, 16] as const;
 export type Denominator = (typeof DENOMINATORS)[number];
 
 export const SUBDIVISIONS = [
-  { value: 0, label: 'Off' },
-  { value: 2, label: 'Eighths' },
-  { value: 3, label: 'Triplets' },
-  { value: 4, label: 'Sixteenths' },
+  { value: 0, label: 'Off', labelEs: 'Apagado' },
+  { value: 2, label: 'Eighths', labelEs: 'Corcheas' },
+  { value: 3, label: 'Triplets', labelEs: 'Tresillos' },
+  { value: 4, label: 'Sixteenths', labelEs: 'Semicorcheas' },
 ] as const;
 
 export type Subdivision = (typeof SUBDIVISIONS)[number]['value'];

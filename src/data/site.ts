@@ -116,7 +116,7 @@ export const SITE = {
 export const SITE_ES = {
   tagline: 'Un montón de herramientas chicas y útiles.',
   description:
-    'Un montón de herramientas web chicas y sin vueltas. Sin registro, sin relleno. Abres una página y ya tienes la respuesta.',
+    'Un montón de herramientas web chicas y sin vueltas. Sin registro, sin relleno. Abrís una página y ya tenés la respuesta.',
 } as const;
 
 export const CATEGORIES: Category[] = [
@@ -125,30 +125,51 @@ export const CATEGORIES: Category[] = [
     name: 'Dates & Time',
     description: 'Countdowns, day counters and other quick date math.',
     accent: 'violet',
+    es: {
+      name: 'Fechas y hora',
+      description: 'Cuentas regresivas, contadores de días y otras cuentas rápidas con fechas.',
+    },
   },
   {
     slug: 'math',
     name: 'Math & Numbers',
     description: 'Percentages, proportions and everyday number crunching.',
     accent: 'emerald',
+    es: {
+      name: 'Matemática y números',
+      description: 'Porcentajes, proporciones y cuentas del día a día.',
+    },
   },
   {
     slug: 'converters',
     name: 'Converters',
     description: 'Convert between units of length, mass, temperature and more.',
     accent: 'cyan',
+    es: {
+      name: 'Conversores',
+      description: 'Convertí entre unidades de longitud, masa, temperatura y más.',
+    },
   },
   {
     slug: 'music',
     name: 'Music',
     description: 'Scales, chords and key relationships for musicians.',
     accent: 'fuchsia',
+    es: {
+      name: 'Música',
+      description: 'Escalas, acordes y relaciones de tonalidad para músicos.',
+    },
   },
   {
     slug: 'sports',
     name: 'Sports',
     description: 'Scoreboards and match helpers for padel and other racket sports.',
     accent: 'amber',
+    es: {
+      name: 'Deportes',
+      description:
+        'Anotadores y ayudas para partidos de padel y otros deportes de raqueta.',
+    },
   },
   {
     slug: 'games',
@@ -165,18 +186,31 @@ export const CATEGORIES: Category[] = [
     name: 'Text & Code',
     description: 'Format, transform and inspect text, strings and code snippets.',
     accent: 'sky',
+    es: {
+      name: 'Texto y código',
+      description:
+        'Formateá, transformá e inspeccioná texto, cadenas y fragmentos de código.',
+    },
   },
   {
     slug: 'networking',
     name: 'Networking',
     description: 'Subnet math and quick client-side network utilities.',
     accent: 'teal',
+    es: {
+      name: 'Redes',
+      description: 'Cálculo de subredes y utilidades de red que corren en tu navegador.',
+    },
   },
   {
     slug: 'security',
     name: 'Security',
     description: 'Generate passwords and passphrases without anything leaving your browser.',
     accent: 'rose',
+    es: {
+      name: 'Seguridad',
+      description: 'Generá contraseñas y frases sin que nada salga de tu navegador.',
+    },
   },
 ];
 

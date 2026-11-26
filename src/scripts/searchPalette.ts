@@ -5,7 +5,7 @@ import {
   searchItems,
   type SearchItem,
 } from '../lib/search';
-import { isLocale, localeFromPath, searchIndexPath, ui } from '../lib/i18n';
+import { isLocale, localeFromPath, searchIndexPath, searchPath, ui } from '../lib/i18n';
 import { loadRecents, rememberTool } from './recentTools';
 import { renderGroups, renderMessage, renderRecents } from './searchResults';
 
@@ -13,6 +13,7 @@ const locale = document.documentElement.dataset.locale;
 const currentLocale = isLocale(locale) ? locale : localeFromPath(window.location.pathname);
 const copy = ui(currentLocale);
 const indexUrl = searchIndexPath(currentLocale);
+const searchHref = searchPath(currentLocale);
 
 const dialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
 const input = dialog?.querySelector<HTMLInputElement>('[data-search-input]');
@@ -77,7 +78,7 @@ function render(query: string): void {
   if (!results || !status || !allLink) return;
 
   const trimmed = query.trim();
-  allLink.href = trimmed ? `/search/?q=${encodeURIComponent(trimmed)}` : '/search/';
+  allLink.href = trimmed ? `${searchHref}?q=${encodeURIComponent(trimmed)}` : searchHref;
 
   if (indexState === 'loading' || indexState === 'idle') {
     renderMessage(results, copy.loadingTitle, copy.loadingBody);
@@ -235,7 +236,7 @@ input?.addEventListener('keydown', (event) => {
   }
 
   const query = input?.value.trim() ?? '';
-  window.location.href = query ? `/search/?q=${encodeURIComponent(query)}` : '/search/';
+  window.location.href = query ? `${searchHref}?q=${encodeURIComponent(query)}` : searchHref;
 });
 
 results?.addEventListener('click', (event) => {

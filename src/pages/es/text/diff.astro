@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import DiffWidget from '../../../components/DiffWidget.astro';
+import { DIFF_COPY } from '../../../data/pages/diff';
+
+const canonicalPath = '/es/text/diff/';
+---
+
+<ToolPage copy={DIFF_COPY.es} canonicalPath={canonicalPath} category="text" locale="es" wide focusFill>
+  <DiffWidget accent="sky" locale="es" />
+</ToolPage>

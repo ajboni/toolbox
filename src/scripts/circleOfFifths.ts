@@ -11,8 +11,13 @@ import {
   type RingChord,
 } from '../lib/music/circle';
 import { paintMusicPanel } from './musicPanel';
+import { CIRCLE_COPY } from '../data/pages/circleOfFifths';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 
 const SCHEMA: ParamSchema = { key: 'string' };
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = CIRCLE_COPY[locale];
 const DEFAULT_KEY = 'C';
 const SEGMENT = 30;
 
@@ -73,11 +78,11 @@ function initCircle(root: HTMLElement): void {
     });
 
     if (majorEl) majorEl.textContent = entry.major;
-    if (minorEl) minorEl.textContent = `${entry.minor} minor`;
-    if (sigEl) sigEl.textContent = keySignatureLabel(entry.accidentals);
+    if (minorEl) minorEl.textContent = `${entry.minor} ${copy.minor}`;
+    if (sigEl) sigEl.textContent = keySignatureLabel(entry.accidentals, locale);
 
     if (panel) {
-      paintMusicPanel(panel, renderScaleChords({ root: entry.major, scale: 'major', sev: '0' }));
+      paintMusicPanel(panel, renderScaleChords({ root: entry.major, scale: 'major', sev: '0' }, locale));
     }
 
     if (write) {

@@ -1,25 +1,29 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { BASIC_TEXT_WIDGET } from '../data/pages/textBasics';
 import { textStats } from '../lib/textStats';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'sky' } = Astro.props;
+const { accent = 'sky', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = BASIC_TEXT_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const defaultValue = 'The quick brown fox jumps over the lazy dog.';
 const initial = textStats(defaultValue);
 
 const stats: { key: keyof typeof initial; label: string }[] = [
-  { key: 'characters', label: 'Characters' },
-  { key: 'charactersNoSpaces', label: 'No spaces' },
-  { key: 'words', label: 'Words' },
-  { key: 'sentences', label: 'Sentences' },
-  { key: 'lines', label: 'Lines' },
-  { key: 'paragraphs', label: 'Paragraphs' },
-  { key: 'readingMinutes', label: 'Reading (min)' },
+  { key: 'characters', label: copy.counterLabels!.characters },
+  { key: 'charactersNoSpaces', label: copy.counterLabels!.charactersNoSpaces },
+  { key: 'words', label: copy.counterLabels!.words },
+  { key: 'sentences', label: copy.counterLabels!.sentences },
+  { key: 'lines', label: copy.counterLabels!.lines },
+  { key: 'paragraphs', label: copy.counterLabels!.paragraphs },
+  { key: 'readingMinutes', label: copy.counterLabels!.readingMinutes },
 ];
 
 const textareaClass =
@@ -31,7 +35,7 @@ const textareaClass =
   class="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900/50"
 >
   <label class="flex flex-col gap-1">
-    <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Your text</span>
+    <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{copy.yourText}</span>
     <textarea data-text-input rows="6" class={textareaClass}>{defaultValue}</textarea>
   </label>
 
@@ -53,7 +57,7 @@ const textareaClass =
 
   <div class="mt-6 flex justify-center">
     <button type="button" data-share class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500">
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import OccasionPage from '../../../../components/OccasionPage.astro';
+import { OCCASIONS, type Occasion } from '../../../../data/occasions';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  OCCASIONS.filter((occasion) => occasion.es).map((occasion) => ({
+    params: { occasion: occasion.slug },
+    props: { occasion },
+  }));
+
+interface Props {
+  occasion: Occasion;
+}
+
+const { occasion } = Astro.props;
+---
+
+<OccasionPage occasion={occasion} locale="es" />

@@ -1,8 +1,15 @@
 import { formatMoney, splitTip } from '../lib/tip';
+import { TIP_WIDGET } from '../data/pages/tip';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { wireShare } from './ui';
 
 const schema = { bill: 'number', tip: 'number', people: 'number' } as const;
 const defaults = { bill: 100, tip: 15, people: 2 };
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = TIP_WIDGET[locale];
 
 function initRoot(root: HTMLElement): void {
   const billInput = root.querySelector<HTMLInputElement>('[data-bill-input]');
@@ -11,9 +18,7 @@ function initRoot(root: HTMLElement): void {
   const valueEl = root.querySelector<HTMLElement>('[data-result-value]');
   const detailEl = root.querySelector<HTMLElement>('[data-result-detail]');
   const extraEl = root.querySelector<HTMLElement>('[data-result-extra]');
-  const shareBtn = root.querySelector<HTMLButtonElement>('[data-share]');
   if (!billInput || !tipInput || !peopleInput || !valueEl) return;
-
   const readNumber = (input: HTMLInputElement, fallback: number): number => {
     const parsed = Number(input.value);
     return Number.isFinite(parsed) ? parsed : fallback;
@@ -27,16 +32,18 @@ function initRoot(root: HTMLElement): void {
 
     if (!result) {
       valueEl.textContent = '–';
-      if (detailEl) detailEl.textContent = 'Enter a bill, a tip and at least one person.';
+      if (detailEl) detailEl.textContent = copy.error;
       if (extraEl) extraEl.textContent = '';
       return;
     }
 
-    valueEl.textContent = formatMoney(result.perPerson);
+    valueEl.textContent = formatMoney(result.perPerson, locale);
     if (detailEl) {
-      detailEl.textContent = `Tip ${formatMoney(result.tipAmount)} • Total ${formatMoney(result.total)}`;
+      detailEl.textContent = `${copy.tipLabel} ${formatMoney(result.tipAmount, locale)} • ${copy.totalLabel} ${formatMoney(result.total, locale)}`;
     }
-    if (extraEl) extraEl.textContent = `Tip per person ${formatMoney(result.tipPerPerson)}`;
+    if (extraEl) {
+      extraEl.textContent = `${copy.tipPerPerson} ${formatMoney(result.tipPerPerson, locale)}`;
+    }
   };
 
   const applyState = (): void => {
@@ -67,20 +74,7 @@ function initRoot(root: HTMLElement): void {
     input.addEventListener('change', update);
   }
 
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      const original = shareBtn.textContent;
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = 'Link copied';
-      } catch {
-        shareBtn.textContent = 'Copy failed';
-      }
-      window.setTimeout(() => {
-        shareBtn.textContent = original;
-      }, 1500);
-    });
-  }
+  wireShare(root);
 
   window.addEventListener('popstate', () => {
     applyState();

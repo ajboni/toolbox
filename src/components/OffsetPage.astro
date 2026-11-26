@@ -1,0 +1,64 @@
+---
+import ToolPage from './ToolPage.astro';
+import DaysFromWidget from './DaysFromWidget.astro';
+import { OFFSETS, type Offset } from '../data/offsets';
+import type { ToolPageCopy } from '../data/pages/types';
+import { localizePath, type Locale } from '../lib/i18n';
+
+interface Props {
+  offset: Offset;
+  locale: Locale;
+}
+
+const { offset, locale } = Astro.props;
+const text = locale === 'es' && offset.es ? offset.es : offset;
+const canonicalPath = localizePath(`/dates/days-from/${offset.slug}/`, locale);
+const others = OFFSETS.filter((item) => item.slug !== offset.slug);
+
+const copy: ToolPageCopy = {
+  metaTitle: text.seoTitle,
+  metaDescription: text.seoDescription,
+  crumb: text.label,
+  heading:
+    locale === 'es'
+      ? `¿Qué fecha es dentro de ${text.label}?`
+      : `What is ${text.label} from today?`,
+  intro: text.intro,
+  sections: [
+    {
+      title:
+        locale === 'es'
+          ? `Cómo funciona el cálculo de ${text.label}`
+          : `How this ${text.label} calculation works`,
+      paragraphs: [text.about],
+    },
+  ],
+  chips: {
+    title: locale === 'es' ? 'Otros plazos' : 'Other offsets',
+    items: others.map((item) => {
+      const other = locale === 'es' && item.es ? item.es : item;
+      return {
+        label:
+          locale === 'es'
+            ? `${other.label} desde hoy`
+            : `${other.label} from today`,
+        href: localizePath(`/dates/days-from/${item.slug}/`, locale),
+        lang: locale === 'es' && !item.es ? 'en' : undefined,
+      };
+    }),
+  },
+  moreLinks: [
+    {
+      label:
+        locale === 'es'
+          ? 'Calculá otra cantidad de días →'
+          : 'Calculate a different number of days →',
+      href: localizePath('/dates/days-from/', locale),
+    },
+  ],
+};
+---
+
+<ToolPage copy={copy} canonicalPath={canonicalPath} category="dates" locale={locale}>
+  <DaysFromWidget mode="offset" days={offset.days} locale={locale} />
+</ToolPage>

@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import UnitsWidget from './UnitsWidget.astro';
+import RelatedTools from './RelatedTools.astro';
+import { findCategory } from '../data/site';
+import type { ConverterPage, ConverterPageCopy } from '../data/converters';
+import { breadcrumbs, webApplication } from '../lib/jsonld';
+import { categoryPath, homePath, localizePath, ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  page: ConverterPage;
+  locale: Locale;
+}
+
+const { page, locale } = Astro.props;
+const labels = ui(locale);
+const copy: ConverterPageCopy = locale === 'es' && page.es ? page.es : page;
+const category = findCategory('converters');
+
+if (!category) {
+  throw new Error('Missing converters category');
+}
+
+const translated = locale === 'es' && Boolean(category.es);
+const categoryName = translated ? category.es!.name : category.name;
+const categoryHref = translated ? categoryPath(category.slug, locale) : `/${category.slug}/`;
+const categoryLang = locale === 'es' && !category.es ? 'en' : undefined;
+const canonicalPath = localizePath(`/converters/${page.slug}/`, locale);
+
+const jsonLd = [
+  webApplication({
+    name: copy.title,
+    description: copy.seoDescription,
+    path: canonicalPath,
+  }),
+  breadcrumbs([
+    { name: labels.home, path: homePath(locale) },
+    { name: categoryName, path: categoryHref },
+    { name: copy.title, path: canonicalPath },
+  ]),
+];
+---
+
+<BaseLayout
+  title={copy.seoTitle}
+  description={copy.seoDescription}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+  locale={locale}
+>
+  <nav class="text-sm text-zinc-500 dark:text-zinc-400" aria-label={labels.breadcrumb}>
+    <a href={homePath(locale)} class="hover:text-zinc-900 dark:hover:text-zinc-100">
+      {labels.home}
+    </a>
+    <span class="mx-2">/</span>
+    <a
+      href={categoryHref}
+      lang={categoryLang}
+      hreflang={categoryLang}
+      class="hover:text-zinc-900 dark:hover:text-zinc-100"
+    >
+      {categoryName}
+    </a>
+    <span class="mx-2">/</span>
+    <span>{copy.title}</span>
+  </nav>
+
+  <h1 class="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+    {copy.title}
+  </h1>
+  <p class="mt-3 max-w-xl text-zinc-600 dark:text-zinc-400">
+    {copy.intro}
+  </p>
+
+  <div class="mt-8">
+    <UnitsWidget dimension={page.dimension} accent="cyan" locale={locale} />
+  </div>
+
+  <section class="mt-12 space-y-3 text-zinc-700 dark:text-zinc-300">
+    <h2 class="text-xl font-semibold tracking-tight">{labels.howItWorks}</h2>
+    <p class="text-sm leading-relaxed">{copy.about}</p>
+  </section>
+
+  {
+    copy.reference && (
+      <section class="mt-12">
+        <h2 class="text-xl font-semibold tracking-tight">{copy.reference.title}</h2>
+        <div class="mt-4 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-zinc-50 text-left text-xs font-medium uppercase tracking-wide text-zinc-500 dark:bg-zinc-900/60 dark:text-zinc-400">
+                {copy.reference.headers.map((header) => (
+                  <th scope="col" class="px-4 py-2 whitespace-nowrap">
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
+              {copy.reference.rows.map((row) => (
+                <tr class="odd:bg-white dark:odd:bg-zinc-900/60">
+                  {row.map((cell, index) => (
+                    <td
+                      class:list={[
+                        'px-4 py-2 whitespace-nowrap',
+                        index % 2 === 0
+                          ? 'text-zinc-700 dark:text-zinc-300'
+                          : 'tabular-nums text-zinc-500 dark:text-zinc-400',
+                      ]}
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {copy.reference.note && (
+          <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">{copy.reference.note}</p>
+        )}
+      </section>
+    )
+  }
+
+  <RelatedTools category="converters" current={canonicalPath} locale={locale} />
+</BaseLayout>

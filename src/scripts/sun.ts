@@ -1,5 +1,7 @@
 import { CITIES, DEFAULT_CITY, nearestCity } from '../data/cities';
+import { SUN_WIDGET } from '../data/pages/sunriseSunset';
 import { parseISODate, toISODate } from '../lib/dates';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import {
   formatDuration,
   formatTime,
@@ -11,9 +13,14 @@ import {
   type SunTimes,
 } from '../lib/sun';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { wireShare } from './ui';
 
 const schema = { lat: 'number', lon: 'number', date: 'date', tz: 'string' } as const;
 const DASH = '–';
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = SUN_WIDGET[locale];
 
 function time(value: Date | null, tz: string): string {
   return value ? formatTime(value, tz) : DASH;
@@ -49,7 +56,6 @@ function initRoot(root: HTMLElement): void {
   const lonInput = root.querySelector<HTMLInputElement>('[data-lon-input]');
   const tzInput = root.querySelector<HTMLInputElement>('[data-tz-input]');
   const geoBtn = root.querySelector<HTMLButtonElement>('[data-geo]');
-  const shareBtn = root.querySelector<HTMLButtonElement>('[data-share]');
   const stateEl = root.querySelector<HTMLElement>('[data-out="state"]');
   const inputs = [latInput, lonInput, dateInput, tzInput];
 
@@ -101,8 +107,7 @@ function initRoot(root: HTMLElement): void {
         set(name, DASH);
       }
       if (stateEl) {
-        stateEl.textContent =
-          'Enter a valid latitude, longitude and IANA time zone.';
+        stateEl.textContent = copy.invalid;
       }
       return;
     }
@@ -121,9 +126,9 @@ function initRoot(root: HTMLElement): void {
     if (stateEl) {
       stateEl.textContent =
         sun.state === 'polar-day'
-          ? 'The sun stays above the horizon all day.'
+          ? copy.polarDay
           : sun.state === 'polar-night'
-            ? 'The sun stays below the horizon all day.'
+            ? copy.polarNight
             : '';
     }
   };
@@ -176,7 +181,7 @@ function initRoot(root: HTMLElement): void {
   geoBtn?.addEventListener('click', () => {
     if (!navigator.geolocation) return;
     const original = geoBtn.textContent;
-    geoBtn.textContent = 'Locating…';
+    geoBtn.textContent = copy.locating;
     navigator.geolocation.getCurrentPosition(
       (position) => {
         geoBtn.textContent = original;
@@ -188,7 +193,7 @@ function initRoot(root: HTMLElement): void {
         update(true);
       },
       () => {
-        geoBtn.textContent = 'Location unavailable';
+        geoBtn.textContent = copy.locationUnavailable;
         window.setTimeout(() => {
           geoBtn.textContent = original;
         }, 1500);
@@ -196,18 +201,7 @@ function initRoot(root: HTMLElement): void {
     );
   });
 
-  shareBtn?.addEventListener('click', async () => {
-    const original = shareBtn.textContent;
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      shareBtn.textContent = 'Link copied';
-    } catch {
-      shareBtn.textContent = 'Copy failed';
-    }
-    window.setTimeout(() => {
-      shareBtn.textContent = original;
-    }, 1500);
-  });
+  wireShare(root);
 
   window.addEventListener('popstate', () => {
     const state = stateFromUrl();

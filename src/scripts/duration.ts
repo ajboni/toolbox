@@ -1,15 +1,22 @@
 import { formatYmd, parseISODate, toISODate } from '../lib/dates';
 import { durationBetween } from '../lib/duration';
+import { DURATION_WIDGET } from '../data/pages/duration';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { wireShare } from './ui';
 
 const schema = { from: 'date', to: 'date' } as const;
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = DURATION_WIDGET[locale];
+const numberFormat = new Intl.NumberFormat(locale === 'es' ? 'es-AR' : 'en-US');
 
 function initRoot(root: HTMLElement): void {
   const fromInput = root.querySelector<HTMLInputElement>('[data-from-input]');
   const toInput = root.querySelector<HTMLInputElement>('[data-to-input]');
   const valueEl = root.querySelector<HTMLElement>('[data-result-value]');
   const detailEl = root.querySelector<HTMLElement>('[data-result-detail]');
-  const shareBtn = root.querySelector<HTMLButtonElement>('[data-share]');
   if (!fromInput || !toInput || !valueEl) return;
 
   const defaults = {
@@ -22,15 +29,19 @@ function initRoot(root: HTMLElement): void {
     const to = parseISODate(toInput.value);
     if (!from || !to) {
       valueEl.textContent = '–';
-      if (detailEl) detailEl.textContent = 'Pick two valid dates.';
+      if (detailEl) detailEl.textContent = copy.invalid;
       return;
     }
 
     const result = durationBetween(from, to);
-    valueEl.textContent = formatYmd(result);
+    valueEl.textContent = formatYmd(result, locale);
     if (detailEl) {
-      const prefix = result.backwards ? 'Backwards: ' : '';
-      detailEl.textContent = `${prefix}${result.totalDays.toLocaleString('en-US')} days, ${result.totalWeeks.toLocaleString('en-US')} weeks or ${result.totalHours.toLocaleString('en-US')} hours in total.`;
+      detailEl.textContent = copy.detail(
+        result.backwards ? copy.backwards : '',
+        numberFormat.format(result.totalDays),
+        numberFormat.format(result.totalWeeks),
+        numberFormat.format(result.totalHours),
+      );
     }
   };
 
@@ -53,20 +64,7 @@ function initRoot(root: HTMLElement): void {
     input.addEventListener('change', update);
   }
 
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      const original = shareBtn.textContent;
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = 'Link copied';
-      } catch {
-        shareBtn.textContent = 'Copy failed';
-      }
-      window.setTimeout(() => {
-        shareBtn.textContent = original;
-      }, 1500);
-    });
-  }
+  wireShare(root);
 
   window.addEventListener('popstate', () => {
     applyState();

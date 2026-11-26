@@ -1,0 +1,16 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import BirthdayWeekdayWidget from '../../../components/BirthdayWeekdayWidget.astro';
+import { BIRTHDAY_COPY } from '../../../data/pages/birthdayWeekday';
+
+const canonicalPath = '/es/dates/birthday-weekday/';
+---
+
+<ToolPage
+  copy={BIRTHDAY_COPY.es}
+  canonicalPath={canonicalPath}
+  category="dates"
+  locale="es"
+>
+  <BirthdayWeekdayWidget accent="violet" locale="es" />
+</ToolPage>

@@ -1,4 +1,5 @@
 import { convert } from './units';
+import { DEFAULT_LOCALE, type Locale } from './i18n';
 
 export interface SpeedPreset {
   label: string;
@@ -42,10 +43,13 @@ const UNITS: { label: string; seconds: number }[] = [
   { label: 's', seconds: 1 },
 ];
 
-export function formatDuration(seconds: number): string {
+export function formatDuration(
+  seconds: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '–';
   if (seconds === 0) return '0 s';
-  if (seconds < 0.5) return 'under a second';
+  if (seconds < 0.5) return locale === 'es' ? 'menos de un segundo' : 'under a second';
 
   let remaining = Math.round(seconds);
   const parts: string[] = [];

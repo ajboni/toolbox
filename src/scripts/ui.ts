@@ -1,3 +1,10 @@
+import { isLocale, localeFromPath, ui } from '../lib/i18n';
+
+function copy(): ReturnType<typeof ui> {
+  const value = document.documentElement.dataset.locale;
+  return ui(isLocale(value) ? value : localeFromPath(window.location.pathname));
+}
+
 export async function flash(button: HTMLElement, message: string): Promise<void> {
   const original = button.textContent;
   button.textContent = message;
@@ -12,9 +19,9 @@ export function wireShare(root: ParentNode): void {
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      await flash(button, 'Link copied');
+      await flash(button, copy().linkCopied);
     } catch {
-      await flash(button, 'Copy failed');
+      await flash(button, copy().copyFailed);
     }
   });
 }
@@ -32,9 +39,9 @@ export function wireCopy(root: ParentNode): void {
       if (!text || text === '–') return;
       try {
         await navigator.clipboard.writeText(text);
-        await flash(button, 'Copied');
+        await flash(button, copy().copied);
       } catch {
-        await flash(button, 'Copy failed');
+        await flash(button, copy().copyFailed);
       }
     });
   });

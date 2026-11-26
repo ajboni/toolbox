@@ -17,6 +17,7 @@ import {
   type Point,
   type SolarPosition,
 } from './solar';
+import type { Locale } from './i18n';
 
 export const COMPASS_RADIUS = 100;
 export const RING_INNER = 106;
@@ -55,6 +56,7 @@ export interface SolarViewInput {
   longitude: number;
   offsetMinutes: number;
   height: number;
+  locale: Locale;
 }
 
 export interface SceneSun {
@@ -133,24 +135,36 @@ export function dayFromRingAngle(angle: number, total: number): number {
   return Math.min(total, Math.max(1, Math.floor((normalized / 360) * total) + 1));
 }
 
-export function monthLabels(year: number): Array<{ label: string; x: number; y: number }> {
+export function monthLabels(
+  year: number,
+  locale: Locale = 'en',
+): Array<{ label: string; x: number; y: number }> {
+  const labels =
+    locale === 'es'
+      ? ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+      : MONTHS;
   const total = daysInYear(year);
-  return MONTHS.map((label, index) => {
+  return labels.map((label, index) => {
     const day = dayOfYearFor(year, index + 1, 1);
     const point = ringPoint(day, total, RING_LABEL_RADIUS);
     return { label, x: point.x, y: point.y };
   });
 }
 
-export function formatMeters(value: number): string {
-  if (value >= 1000) return `${(value / 1000).toFixed(1)} km`;
-  if (value >= 10) return `${value.toFixed(0)} m`;
-  if (value >= 1) return `${value.toFixed(1)} m`;
-  return `${value.toFixed(2)} m`;
+function decimal(value: number, digits: number, locale: Locale): string {
+  const text = value.toFixed(digits);
+  return locale === 'es' ? text.replace('.', ',') : text;
 }
 
-export function formatRatio(value: number): string {
-  return `${value >= 10 ? value.toFixed(0) : value.toFixed(1)}×`;
+export function formatMeters(value: number, locale: Locale = 'en'): string {
+  if (value >= 1000) return `${decimal(value / 1000, 1, locale)} km`;
+  if (value >= 10) return `${decimal(value, 0, locale)} m`;
+  if (value >= 1) return `${decimal(value, 1, locale)} m`;
+  return `${decimal(value, 2, locale)} m`;
+}
+
+export function formatRatio(value: number, locale: Locale = 'en'): string {
+  return `${decimal(value >= 10 ? value : value, value >= 10 ? 0 : 1, locale)}×`;
 }
 
 export function formatDayLength(minutes: number | null): string {
@@ -161,10 +175,14 @@ export function formatDayLength(minutes: number | null): string {
   return `${hours} h ${String(rest).padStart(2, '0')} min`;
 }
 
-export function formatDateLabel(year: number, day: number): string {
+export function formatDateLabel(
+  year: number,
+  day: number,
+  locale: Locale = 'en',
+): string {
   const { month, day: dayOfMonth } = dateForDayOfYear(year, day);
   const date = new Date(Date.UTC(year, month - 1, dayOfMonth));
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(locale === 'es' ? 'es-AR' : 'en-GB', {
     timeZone: 'UTC',
     weekday: 'short',
     day: 'numeric',
@@ -283,7 +301,7 @@ export function buildSolarView(input: SolarViewInput): SolarView {
         })();
 
   return {
-    dateLabel: formatDateLabel(year, dayOfYear),
+    dateLabel: formatDateLabel(year, dayOfYear, input.locale),
     ringPath: ringSegments.join(''),
     ringKnob: ringPoint(dayOfYear, total, RING_INNER + currentLength),
     ringTickStart: ringPoint(dayOfYear, total, RING_INNER),
@@ -327,32 +345,42 @@ export interface Readout {
 }
 
 export function readoutsFor(view: SolarView, input: SolarViewInput): Readout {
+  const locale = input.locale;
   const status =
     view.bounds.state === 'polar-night'
-      ? 'Polar night: the sun stays below the horizon all day.'
+      ? locale === 'es'
+        ? 'Noche polar: el sol permanece bajo el horizonte todo el día.'
+        : 'Polar night: the sun stays below the horizon all day.'
       : view.bounds.state === 'polar-day'
-        ? 'Polar day: the sun never sets.'
+        ? locale === 'es'
+          ? 'Día polar: el sol no se pone.'
+          : 'Polar day: the sun never sets.'
         : view.position.elevation <= 0
-          ? 'The sun is below the horizon, so there is no shadow.'
+          ? locale === 'es'
+            ? 'El sol está bajo el horizonte, así que no hay sombra.'
+            : 'The sun is below the horizon, so there is no shadow.'
           : '';
 
   const shadowSentence =
     view.shadowLength == null
       ? ''
-      : `Shadow ${formatMeters(view.shadowLength)} (${formatRatio(view.shadowRatio ?? 0)}) pointing ${compassLabel(view.shadowAzimuth ?? 0)}`;
+      : locale === 'es'
+        ? `Sombra ${formatMeters(view.shadowLength, locale)} (${formatRatio(view.shadowRatio ?? 0, locale)}) apuntando al ${compassLabel(view.shadowAzimuth ?? 0, locale)}`
+        : `Shadow ${formatMeters(view.shadowLength, locale)} (${formatRatio(view.shadowRatio ?? 0, locale)}) pointing ${compassLabel(view.shadowAzimuth ?? 0, locale)}`;
 
   return {
     time: formatClockMinutes(input.minutes),
     date: view.dateLabel,
-    elevation: `${view.position.elevation.toFixed(1)}°`,
-    azimuth: `${view.position.azimuth.toFixed(0)}° ${compassLabel(view.position.azimuth)}`,
+    elevation: `${decimal(view.position.elevation, 1, locale)}°`,
+    azimuth: `${decimal(view.position.azimuth, 0, locale)}° ${compassLabel(view.position.azimuth, locale)}`,
     shadow:
-      view.shadowLength == null ? '–' : formatMeters(view.shadowLength),
-    ratio: view.shadowRatio == null ? '–' : formatRatio(view.shadowRatio),
+      view.shadowLength == null ? '–' : formatMeters(view.shadowLength, locale),
+    ratio:
+      view.shadowRatio == null ? '–' : formatRatio(view.shadowRatio, locale),
     direction:
       view.shadowAzimuth == null
         ? '–'
-        : `${compassLabel(view.shadowAzimuth)} ${view.shadowAzimuth.toFixed(0)}°`,
+        : `${compassLabel(view.shadowAzimuth, locale)} ${decimal(view.shadowAzimuth, 0, locale)}°`,
     sunrise:
       view.bounds.sunrise == null ? '–' : formatClockMinutes(view.bounds.sunrise),
     sunset: view.bounds.sunset == null ? '–' : formatClockMinutes(view.bounds.sunset),

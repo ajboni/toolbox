@@ -394,9 +394,13 @@ const COMPASS_LABELS = [
   'NNW',
 ] as const;
 
-export function compassLabel(azimuth: number): string {
+export function compassLabel(azimuth: number, locale: 'en' | 'es' = 'en'): string {
+  const labels =
+    locale === 'es'
+      ? ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO']
+      : COMPASS_LABELS;
   const index = Math.round((((azimuth % 360) + 360) % 360) / 22.5) % 16;
-  return COMPASS_LABELS[index];
+  return labels[index];
 }
 
 export function solarNoonLocal(

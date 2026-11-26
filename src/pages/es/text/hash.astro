@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import HashWidget from '../../../components/HashWidget.astro';
+import { HASH_COPY } from '../../../data/pages/textBasics';
+
+const canonicalPath = '/es/text/hash/';
+---
+
+<ToolPage copy={HASH_COPY.es} canonicalPath={canonicalPath} category="text" locale="es">
+  <HashWidget accent="sky" locale="es" />
+</ToolPage>

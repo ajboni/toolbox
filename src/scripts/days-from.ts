@@ -1,11 +1,18 @@
 import { addDays, humanizeDays, parseISODate, toISODate } from '../lib/dates';
+import { DAYS_FROM_WIDGET } from '../data/pages/daysFrom';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { wireShare } from './ui';
 
 const schema = { from: 'date', days: 'number' } as const;
 const DEFAULT_DAYS = 30;
 
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = DAYS_FROM_WIDGET[locale];
+
 function formatLongDate(date: Date): string {
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(locale === 'es' ? 'es-AR' : 'en-US', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -19,7 +26,6 @@ function initRoot(root: HTMLElement): void {
   const daysInput = root.querySelector<HTMLInputElement>('[data-days-input]');
   const dateEl = root.querySelector<HTMLElement>('[data-result-date]');
   const detailEl = root.querySelector<HTMLElement>('[data-result-detail]');
-  const shareBtn = root.querySelector<HTMLButtonElement>('[data-share]');
   if (!dateEl) return;
 
   const todayISO = toISODate(new Date());
@@ -46,11 +52,21 @@ function initRoot(root: HTMLElement): void {
 
     const { weeks, remainderDays, days: absDays } = humanizeDays(days);
     if (days > 0) {
-      detailEl.textContent = `${days} days from ${formatLongDate(from)}, about ${weeks} weeks and ${remainderDays} days.`;
+      detailEl.textContent = copy.detailFuture(
+        days,
+        formatLongDate(from),
+        weeks,
+        remainderDays,
+      );
     } else if (days < 0) {
-      detailEl.textContent = `${absDays} days before ${formatLongDate(from)}, about ${weeks} weeks and ${remainderDays} days.`;
+      detailEl.textContent = copy.detailPast(
+        absDays,
+        formatLongDate(from),
+        weeks,
+        remainderDays,
+      );
     } else {
-      detailEl.textContent = `Same day as ${formatLongDate(from)}.`;
+      detailEl.textContent = copy.detailSame(formatLongDate(from));
     }
   };
 
@@ -81,20 +97,7 @@ function initRoot(root: HTMLElement): void {
     daysInput?.addEventListener('change', update);
   }
 
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      const original = shareBtn.textContent;
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        shareBtn.textContent = 'Link copied';
-      } catch {
-        shareBtn.textContent = 'Copy failed';
-      }
-      window.setTimeout(() => {
-        shareBtn.textContent = original;
-      }, 1500);
-    });
-  }
+  wireShare(root);
 
   if (mode === 'picker') {
     window.addEventListener('popstate', () => {

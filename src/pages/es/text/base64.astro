@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import Base64Widget from '../../../components/Base64Widget.astro';
+import { BASE64_COPY } from '../../../data/pages/base64';
+
+const canonicalPath = '/es/text/base64/';
+---
+
+<ToolPage copy={BASE64_COPY.es} canonicalPath={canonicalPath} category="text" locale="es">
+  <Base64Widget accent="sky" locale="es" />
+</ToolPage>

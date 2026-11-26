@@ -1,4 +1,5 @@
 import { ACCENTS, type AccentName } from '../data/site';
+import type { Locale } from './i18n';
 
 export interface SearchItem {
   path: string;
@@ -7,6 +8,7 @@ export interface SearchItem {
   category: string;
   categoryName: string;
   accent: AccentName;
+  lang?: Locale;
 }
 
 export interface TextRange {
@@ -294,7 +296,7 @@ export function parseSearchItems(value: unknown): SearchItem[] {
   for (const entry of value) {
     if (!isRecord(entry)) continue;
 
-    const { path, title, description, category, categoryName, accent } = entry;
+    const { path, title, description, category, categoryName, accent, lang } = entry;
     if (
       typeof path !== 'string' ||
       !path.startsWith('/') ||
@@ -315,6 +317,7 @@ export function parseSearchItems(value: unknown): SearchItem[] {
       category,
       categoryName,
       accent: accent as AccentName,
+      lang: lang === 'en' || lang === 'es' ? lang : undefined,
     });
   }
 

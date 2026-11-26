@@ -96,4 +96,10 @@ describe('parseCidr errors', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toContain('valid IPv4');
   });
+
+  it('reports errors in the requested language', () => {
+    const result = subnetInfo('999.1.1.1/24', 'es');
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain('válida');
+  });
 });

@@ -1,4 +1,6 @@
 import { SPEED_PRESETS, formatDuration, transferSeconds } from '../lib/downloadTime';
+import { DOWNLOAD_TIME_WIDGET } from '../data/pages/downloadTime';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { readUrlState, writeUrlState } from '../lib/urlState';
 import { wireShare } from './ui';
 
@@ -15,6 +17,10 @@ const schema = {
   runit: 'string',
 } as const;
 const defaults = { size: 1000, sunit: 'mb', rate: 10, runit: 'MBps' };
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = DOWNLOAD_TIME_WIDGET[locale];
 
 function parseNumber(raw: string): number | null {
   const trimmed = raw.trim();
@@ -64,7 +70,7 @@ function initRoot(root: HTMLElement): void {
       speedCell.textContent = preset.label;
       const timeCell = document.createElement('td');
       timeCell.className = 'tabular-nums text-zinc-900 dark:text-zinc-100';
-      timeCell.textContent = seconds == null ? '–' : formatDuration(seconds);
+      timeCell.textContent = seconds == null ? '–' : formatDuration(seconds, locale);
       row.append(speedCell, timeCell);
       tableEl.append(row);
     }
@@ -91,12 +97,12 @@ function initRoot(root: HTMLElement): void {
     const rateUnit = rateUnitSelect.value;
 
     const seconds = size != null && rate != null ? transferSeconds(size, sizeUnit, rate, rateUnit) : null;
-    valueEl.textContent = seconds == null ? '–' : formatDuration(seconds);
+    valueEl.textContent = seconds == null ? '–' : formatDuration(seconds, locale);
     if (detailEl) {
       detailEl.textContent =
         size == null || rate == null
-          ? 'Enter a size and a speed.'
-          : `${size} ${symbolFor(sizeUnits, sizeUnit)} at ${rate} ${symbolFor(rateUnits, rateUnit)}`;
+          ? copy.enterBoth
+          : `${size} ${symbolFor(sizeUnits, sizeUnit)} ${copy.at} ${rate} ${symbolFor(rateUnits, rateUnit)}`;
     }
     paintTable(size, sizeUnit);
 

@@ -1,12 +1,16 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { BASIC_TEXT_WIDGET } from '../data/pages/textBasics';
 import { HASH_ALGORITHMS, hashText } from '../lib/hash';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { accent = 'sky' } = Astro.props;
+const { accent = 'sky', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = BASIC_TEXT_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const defaultValue = 'hello world';
@@ -23,7 +27,7 @@ const selectClass =
   class="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900/50"
 >
   <label class="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-    <span>Algorithm</span>
+    <span>{copy.algorithm}</span>
     <select data-alg-select class={selectClass}>
       {HASH_ALGORITHMS.map((algorithm) => <option value={algorithm}>{algorithm}</option>)}
     </select>
@@ -31,11 +35,11 @@ const selectClass =
 
   <div class="mt-4 grid gap-4">
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Text</span>
+      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{copy.text}</span>
       <textarea data-text-input rows="3" class={textareaClass}>{defaultValue}</textarea>
     </label>
     <div class="flex flex-col gap-1">
-      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Digest (hex)</span>
+      <span class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{copy.digest}</span>
       <code
         data-output
         class:list={[
@@ -48,10 +52,10 @@ const selectClass =
 
   <div class="mt-6 flex flex-wrap justify-center gap-3">
     <button type="button" data-copy="[data-output]" class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500">
-      Copy digest
+      {copy.copyDigest}
     </button>
     <button type="button" data-share class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500">
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

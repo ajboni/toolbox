@@ -1,0 +1,16 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import DownloadTimeWidget from '../../../components/DownloadTimeWidget.astro';
+import { DOWNLOAD_TIME_COPY } from '../../../data/pages/downloadTime';
+
+const canonicalPath = '/es/networking/download-time/';
+---
+
+<ToolPage
+  copy={DOWNLOAD_TIME_COPY.es}
+  canonicalPath={canonicalPath}
+  category="networking"
+  locale="es"
+>
+  <DownloadTimeWidget locale="es" accent="teal" />
+</ToolPage>

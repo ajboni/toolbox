@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import CounterWidget from '../../../components/CounterWidget.astro';
+import { COUNTER_COPY } from '../../../data/pages/textBasics';
+
+const canonicalPath = '/es/text/counter/';
+---
+
+<ToolPage copy={COUNTER_COPY.es} canonicalPath={canonicalPath} category="text" locale="es">
+  <CounterWidget accent="sky" locale="es" />
+</ToolPage>

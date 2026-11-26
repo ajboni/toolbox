@@ -1,0 +1,78 @@
+---
+import { HREFLANG, LANGUAGE_LABEL, ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  alternates?: Partial<Record<Locale, string>>;
+}
+
+const { locale, alternates = {} } = Astro.props;
+const copy = ui(locale);
+const targets: Locale[] = ['en', 'es'];
+
+function hrefFor(target: Locale): string {
+  return alternates[target] ?? (target === 'es' ? '/es/' : '/');
+}
+---
+
+<div class="flex items-center gap-1" role="group" aria-label={copy.language}>
+  {
+    targets.map((target) => {
+      const active = target === locale;
+      const label = LANGUAGE_LABEL[target];
+      const flag = (
+        <span
+          class:list={[
+            'inline-flex h-3.5 w-5 overflow-hidden rounded-[2px] ring-1 ring-black/10 dark:ring-white/20',
+            active ? 'opacity-100' : 'opacity-60',
+          ]}
+          aria-hidden="true"
+        >
+          {target === 'en' ? (
+            <svg viewBox="0 0 20 14" class="h-full w-full">
+              <rect width="20" height="14" fill="#012169" />
+              <path d="M0 0l20 14M20 0L0 14" stroke="#fff" stroke-width="3.2" />
+              <path d="M0 0l20 14M20 0L0 14" stroke="#C8102E" stroke-width="1.4" />
+              <path d="M10 0v14M0 7h20" stroke="#fff" stroke-width="4.8" />
+              <path d="M10 0v14M0 7h20" stroke="#C8102E" stroke-width="2.6" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 20 14" class="h-full w-full">
+              <rect width="20" height="14" fill="#fff" />
+              <rect width="20" height="4.7" fill="#74ACDF" />
+              <rect y="9.3" width="20" height="4.7" fill="#74ACDF" />
+              <circle cx="10" cy="7" r="1.7" fill="#F6B40E" />
+            </svg>
+          )}
+        </span>
+      );
+
+      if (active) {
+        return (
+          <span
+            role="img"
+            aria-current="true"
+            aria-label={label}
+            title={label}
+            class="inline-flex h-7 items-center rounded-md px-1.5"
+          >
+            {flag}
+          </span>
+        );
+      }
+
+      return (
+        <a
+          href={hrefFor(target)}
+          hreflang={HREFLANG[target]}
+          lang={HREFLANG[target]}
+          aria-label={label}
+          title={label}
+          class="inline-flex h-7 items-center rounded-md px-1.5 transition hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-400 dark:hover:bg-zinc-900"
+        >
+          {flag}
+        </a>
+      );
+    })
+  }
+</div>

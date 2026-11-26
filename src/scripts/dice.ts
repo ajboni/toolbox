@@ -6,13 +6,19 @@ import {
   rollDice,
   type DiceSpec,
 } from '../lib/dice';
+import { DICE_WIDGET } from '../data/pages/dice';
 import { readUrlState, writeUrlState } from '../lib/urlState';
+import { DEFAULT_LOCALE, isLocale } from '../lib/i18n';
 import { wireShare } from './ui';
 
 const schema = { dice: 'string' } as const;
 const defaults = { dice: 'd6' };
 const DEFAULT_SPEC: DiceSpec = { count: 1, sides: 6, modifier: 0 };
 const MAX_HISTORY = 10;
+
+const localeValue = document.documentElement.dataset.locale;
+const locale = isLocale(localeValue) ? localeValue : DEFAULT_LOCALE;
+const copy = DICE_WIDGET[locale];
 
 interface HistoryEntry {
   notation: string;
@@ -147,7 +153,7 @@ function initRoot(root: HTMLElement): void {
   notationInput?.addEventListener('change', () => {
     const parsed = parseDiceNotation(notationInput.value);
     if (!parsed) {
-      showError('Use notation like d20 or 2d6+3.');
+      showError(copy.error);
       paintSpec();
       return;
     }

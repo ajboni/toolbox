@@ -5,6 +5,7 @@ import {
   findUnit,
   formatUnitValue,
   isDimension,
+  unitName,
   unitsFor,
 } from './units';
 
@@ -96,6 +97,10 @@ describe('formatUnitValue', () => {
     expect(formatUnitValue(1000)).toBe('1,000');
   });
 
+  it('formats numbers for the page locale', () => {
+    expect(formatUnitValue(1234.5, 2, 'es')).toBe('1.234,5');
+  });
+
   it('uses exponential for extreme values', () => {
     expect(formatUnitValue(1e-9)).toContain('e');
     expect(formatUnitValue(1e20)).toContain('e');
@@ -103,5 +108,16 @@ describe('formatUnitValue', () => {
 
   it('handles non-finite values', () => {
     expect(formatUnitValue(Number.NaN)).toBe('–');
+  });
+});
+
+describe('unitName', () => {
+  it('returns the English name by default', () => {
+    expect(unitName('length', findUnit('length', 'm')!, 'en')).toBe('Meter');
+  });
+
+  it('translates unit names to Spanish', () => {
+    expect(unitName('length', findUnit('length', 'm')!, 'es')).toBe('Metro');
+    expect(unitName('volume', findUnit('volume', 'gal')!, 'es')).toBe('Galón (EE. UU.)');
   });
 });

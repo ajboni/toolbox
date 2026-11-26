@@ -1,19 +1,24 @@
 ---
 import { accentClasses, type AccentName } from '../data/site';
+import { UNITS_WIDGET } from '../data/converters';
 import {
   DIMENSION_DEFAULTS,
   type DimensionId,
   convertAll,
   formatUnitValue,
+  unitName,
   unitsFor,
 } from '../lib/units';
+import { localeFromPath, type Locale } from '../lib/i18n';
 
 interface Props {
   dimension: DimensionId;
   accent?: AccentName;
+  locale?: Locale;
 }
 
-const { dimension, accent = 'cyan' } = Astro.props;
+const { dimension, accent = 'cyan', locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = UNITS_WIDGET[locale];
 const accentColor = accentClasses(accent).text;
 
 const units = unitsFor(dimension);
@@ -22,16 +27,16 @@ const defaultValue = 1;
 
 const unitOptions = units.map((unit) => ({
   id: unit.id,
-  name: unit.name,
+  name: unitName(dimension, unit, locale),
   symbol: unit.symbol,
 }));
 
 const conversions = convertAll(dimension, defaultValue, dimDefaults.from) ?? [];
 const target = conversions.find((item) => item.unit.id === dimDefaults.to);
-const initialValue = target ? formatUnitValue(target.value) : '–';
+const initialValue = target ? formatUnitValue(target.value, 6, locale) : '–';
 const initialSymbol = target?.unit.symbol ?? '';
 const fromSymbol = units.find((unit) => unit.id === dimDefaults.from)?.symbol ?? dimDefaults.from;
-const initialDetail = `${formatUnitValue(defaultValue)} ${fromSymbol} equals ${initialValue} ${initialSymbol}.`;
+const initialDetail = `${formatUnitValue(defaultValue, 6, locale)} ${fromSymbol} ${copy.equals} ${initialValue} ${initialSymbol}.`;
 
 const inputClass =
   'h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
@@ -46,7 +51,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
   class="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900/50"
 >
   <label class="mx-auto flex max-w-lg flex-col gap-1">
-    <span class={labelText}>Amount</span>
+    <span class={labelText}>{copy.amount}</span>
     <input
       type="number"
       step="any"
@@ -59,12 +64,12 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
 
   <div class="mx-auto mt-4 grid max-w-lg grid-cols-[1fr_auto_1fr] items-end gap-x-4">
     <label class={labelClass}>
-      <span class={labelText}>From</span>
+      <span class={labelText}>{copy.from}</span>
       <select data-from class={inputClass}>
         {
           units.map((unit) => (
             <option value={unit.id} selected={unit.id === dimDefaults.from}>
-              {unit.name}
+              {unitName(dimension, unit, locale)}
             </option>
           ))
         }
@@ -73,8 +78,8 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
     <button
       type="button"
       data-swap
-      aria-label="Swap units"
-      title="Swap units"
+      aria-label={copy.swap}
+      title={copy.swap}
       class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-zinc-300 text-zinc-600 transition hover:border-zinc-500 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:text-zinc-100"
     >
       <svg
@@ -94,12 +99,12 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       </svg>
     </button>
     <label class={labelClass}>
-      <span class={labelText}>To</span>
+      <span class={labelText}>{copy.to}</span>
       <select data-to class={inputClass}>
         {
           units.map((unit) => (
             <option value={unit.id} selected={unit.id === dimDefaults.to}>
-              {unit.name}
+              {unitName(dimension, unit, locale)}
             </option>
           ))
         }
@@ -135,16 +140,16 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
 
   <div class="mx-auto mt-10 max-w-lg overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
     <table class="w-full text-sm">
-      <caption class="sr-only">All units in this dimension</caption>
+      <caption class="sr-only">{copy.allUnits}</caption>
       <tbody data-table class="divide-y divide-zinc-200 dark:divide-zinc-800">
         {
           conversions.map((item) => (
             <tr class="flex items-baseline justify-between gap-4 px-4 py-2 odd:bg-white dark:odd:bg-zinc-900/60">
               <th scope="row" class="text-left font-normal text-zinc-500 dark:text-zinc-400">
-                {item.unit.name} ({item.unit.symbol})
+                {unitName(dimension, item.unit, locale)} ({item.unit.symbol})
               </th>
               <td class="tabular-nums text-zinc-900 dark:text-zinc-100">
-                {formatUnitValue(item.value)}
+                {formatUnitValue(item.value, 6, locale)}
               </td>
             </tr>
           ))
@@ -159,7 +164,7 @@ const labelText = 'text-sm font-medium text-zinc-600 dark:text-zinc-400';
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>

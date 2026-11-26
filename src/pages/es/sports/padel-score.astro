@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import PadelScoreboardWidget from '../../../components/PadelScoreboardWidget.astro';
+import { PADEL_COPY } from '../../../data/pages/padelScore';
+
+const canonicalPath = '/es/sports/padel-score/';
+---
+
+<ToolPage copy={PADEL_COPY.es} canonicalPath={canonicalPath} category="sports" locale="es">
+  <PadelScoreboardWidget locale="es" />
+</ToolPage>

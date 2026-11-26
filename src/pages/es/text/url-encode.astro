@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import UrlEncodeWidget from '../../../components/UrlEncodeWidget.astro';
+import { URL_ENCODE_COPY } from '../../../data/pages/textBasics';
+
+const canonicalPath = '/es/text/url-encode/';
+---
+
+<ToolPage copy={URL_ENCODE_COPY.es} canonicalPath={canonicalPath} category="text" locale="es">
+  <UrlEncodeWidget accent="sky" locale="es" />
+</ToolPage>

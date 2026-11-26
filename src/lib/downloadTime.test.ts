@@ -30,6 +30,7 @@ describe('formatDuration', () => {
   it('handles sub-second and zero', () => {
     expect(formatDuration(0)).toBe('0 s');
     expect(formatDuration(0.4)).toBe('under a second');
+    expect(formatDuration(0.4, 'es')).toBe('menos de un segundo');
   });
 
   it('handles invalid values', () => {

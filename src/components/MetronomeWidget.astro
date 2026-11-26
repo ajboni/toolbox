@@ -9,6 +9,15 @@ import {
   MIN_NUMERATOR,
   SUBDIVISIONS,
 } from '../lib/metronome';
+import { METRONOME_WIDGET } from '../data/pages/metronome';
+import { localeFromPath, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const copy = METRONOME_WIDGET[locale];
 
 const numerators = Array.from(
   { length: MAX_NUMERATOR - MIN_NUMERATOR + 1 },
@@ -35,13 +44,13 @@ const smallButtonClass =
       <button
         type="button"
         data-bpm-step="-1"
-        aria-label="Decrease tempo by one beat per minute"
+        aria-label={copy.decrease}
         class={smallButtonClass}
       >
         -
       </button>
       <label class="flex flex-col items-center">
-        <span class="sr-only">Tempo in beats per minute</span>
+        <span class="sr-only">{copy.tempo}</span>
         <input
           type="number"
           inputmode="numeric"
@@ -56,7 +65,7 @@ const smallButtonClass =
       <button
         type="button"
         data-bpm-step="1"
-        aria-label="Increase tempo by one beat per minute"
+        aria-label={copy.increase}
         class={smallButtonClass}
       >
         +
@@ -72,7 +81,7 @@ const smallButtonClass =
       step="1"
       value={DEFAULT_BPM}
       data-bpm-range
-      aria-label="Tempo"
+      aria-label={copy.tempo}
       class="mt-4 w-full max-w-md accent-fuchsia-600 dark:accent-fuchsia-400"
     />
   </div>
@@ -85,17 +94,17 @@ const smallButtonClass =
         aria-pressed="false"
         class={startButtonClass}
       >
-        Start
+        {copy.start}
       </button>
       <button type="button" data-tap class={tapButtonClass}>
-        Tap tempo
+        {copy.tap}
       </button>
     </div>
     <p data-tap-hint class="mt-2 text-center text-xs text-zinc-500 dark:text-zinc-400">
-      Tap four times to set the tempo.
+      {copy.tapHint}
     </p>
     <p class="mt-1 text-center text-xs text-zinc-500 dark:text-zinc-400">
-      Press the space bar to start or stop.
+      {copy.spaceHint}
     </p>
   </div>
 
@@ -109,15 +118,15 @@ const smallButtonClass =
     <div data-beats aria-hidden="true" class="mt-3 flex flex-wrap justify-center gap-1.5 sm:mt-4 sm:gap-2">
     </div>
     <p data-beat-label class="mt-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-      Ready
+      {copy.ready}
     </p>
   </div>
 
   <div class="mx-auto mt-6 grid max-w-2xl gap-4 sm:mt-8 sm:grid-cols-2">
     <fieldset class="flex flex-col gap-1">
-      <legend class={labelText}>Time signature</legend>
+      <legend class={labelText}>{copy.timeSignature}</legend>
       <div class="flex items-center gap-2">
-        <select data-numerator class={selectClass} aria-label="Beats per bar">
+        <select data-numerator class={selectClass} aria-label={copy.beatsPerBar}>
           {
             numerators.map((value) => (
               <option value={value} selected={value === DEFAULT_SIGNATURE.numerator}>
@@ -127,7 +136,7 @@ const smallButtonClass =
           }
         </select>
         <span class="text-zinc-500 dark:text-zinc-400">/</span>
-        <select data-denominator class={selectClass} aria-label="Beat unit">
+        <select data-denominator class={selectClass} aria-label={copy.beatUnit}>
           {
             DENOMINATORS.map((value) => (
               <option value={value} selected={value === DEFAULT_SIGNATURE.denominator}>
@@ -140,12 +149,12 @@ const smallButtonClass =
     </fieldset>
 
     <label class="flex flex-col gap-1">
-      <span class={labelText}>Subdivision</span>
+      <span class={labelText}>{copy.subdivision}</span>
       <select data-subdivision class={selectClass}>
         {
           SUBDIVISIONS.map((option) => (
             <option value={option.value} selected={option.value === 0}>
-              {option.label}
+              {locale === 'es' ? option.labelEs : option.label}
             </option>
           ))
         }
@@ -163,7 +172,7 @@ const smallButtonClass =
     </label>
 
     <label class="flex flex-col gap-1">
-      <span class={labelText}>Volume <span data-volume-label>70%</span></span>
+      <span class={labelText}>{copy.volume} <span data-volume-label>70%</span></span>
       <input
         type="range"
         min="0"
@@ -182,7 +191,7 @@ const smallButtonClass =
       data-share
       class="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium transition hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
     >
-      Copy link
+      {copy.copyLink}
     </button>
   </div>
 </div>
