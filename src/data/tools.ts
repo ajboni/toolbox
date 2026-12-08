@@ -404,6 +404,20 @@ const CORE_TOOLS: Tool[] = [
     },
   },
   {
+    slug: 'tier-list',
+    category: 'text',
+    title: 'Tier List Maker',
+    description:
+      'Paste text, drag it into tiers, rename the tiers and export the ranking as a PNG.',
+    path: '/text/tier-list/',
+    added: '2026-12-08',
+    es: {
+      title: 'Creador de tier list',
+      description:
+        'Pegá texto, arrastralo a los tiers, renombrá los niveles y exportá el ranking como PNG.',
+    },
+  },
+  {
     slug: 'counter',
     category: 'text',
     title: 'Word Counter',

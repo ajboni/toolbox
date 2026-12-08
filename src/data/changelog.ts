@@ -2,6 +2,16 @@ import type { ChangelogEntry } from '../lib/changelog';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-08',
+    tools: ['/text/tier-list/'],
+    notes: [
+      'Add a text tier list maker: paste one entry per line, drag it into S to D tiers, rename and recolor the tiers, then export a PNG or copy the ranking.',
+    ],
+    notesEs: [
+      'Agregá un creador de tier list de texto: pegá una entrada por línea, arrastrala a los tiers S a D, renombrá y cambiá los colores, y después exportá un PNG o copiá el ranking.',
+    ],
+  },
+  {
     date: '2026-11-26',
     notes: [
       'Use the Spanish label "Caja de ritmos" across the site, with an EN badge while the page stays in English.',

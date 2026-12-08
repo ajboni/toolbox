@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import TierListWidget from '../../components/TierListWidget.astro';
+import { TIER_LIST_COPY } from '../../data/pages/tierList';
+
+const canonicalPath = '/text/tier-list/';
+---
+
+<ToolPage copy={TIER_LIST_COPY.en} canonicalPath={canonicalPath} category="text" locale="en" wide>
+  <TierListWidget locale="en" />
+</ToolPage>
